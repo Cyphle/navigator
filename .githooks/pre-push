@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# Runs every test suite of every chunk before a push: every mise task named
+# `<chunk>:test` or `<chunk>:test-<kind>` (Docker may be required). A red suite
+# blocks the push: fix what breaks, then push again. Finding no test task at all
+# blocks the push too: a push that checked nothing must not pass. If mise itself
+# fails, the push is blocked with mise's own error.
+# Enabled by `git config core.hooksPath .githooks`.
+set -uo pipefail
+
+tasks=()
+if ! listing="$(mise tasks ls --no-header 2>&1)"; then
+  echo "pre-push: push blocked, 'mise tasks ls' failed, nothing was checked:" >&2
+  echo "$listing" >&2
+  exit 1
+fi
+while IFS= read -r task; do
+  tasks+=("$task")
+done < <(printf '%s\n' "$listing" | awk '{print $1}' | grep -E '^[^:]+:test(-[^:]+)?$')
+
+if ((${#tasks[@]} == 0)); then
+  echo "pre-push: push blocked, no test task found (<chunk>:test*), nothing was checked" >&2
+  exit 1
+fi
+
+failed=()
+log_dir="$(mktemp -d)"
+
+for task in "${tasks[@]}"; do
+  printf 'pre-push: %s… ' "$task" >&2
+  if mise run "$task" >"$log_dir/${task/:/-}.log" 2>&1; then
+    echo ok >&2
+  else
+    echo FAILED >&2
+    failed+=("$task")
+  fi
+done
+
+if ((${#failed[@]})); then
+  for task in "${failed[@]}"; do
+    echo >&2
+    echo "── $task: last lines ($log_dir/${task/:/-}.log)" >&2
+    tail -n 30 "$log_dir/${task/:/-}.log" >&2
+  done
+  echo >&2
+  echo "pre-push: push blocked, failing: ${failed[*]}" >&2
+  exit 1
+fi
+rm -rf "$log_dir"
