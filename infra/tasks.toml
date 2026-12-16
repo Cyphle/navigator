@@ -23,6 +23,6 @@ dir = "infra"
 run = "docker compose down --volumes"
 
 ["infra:test"]
-description = "Smoke test of the infra: up, Postgres and Keycloak answer, down leaves nothing"
+description = "Smoke test of the infra: up, Postgres and Keycloak answer, data kept across down/up; ends with the infra stopped"
 dir = "infra"
 run = "bash ./smoke-test.sh"
