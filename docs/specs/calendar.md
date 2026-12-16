@@ -1,5 +1,7 @@
 # Calendar
 
+> Functional spec of this theme. Read before working on it; its shared vocabulary (person, item, admin, share) is in [families-and-sharing.md](families-and-sharing.md).
+
 ## Vision
 
 Who does what, and when, in the family.

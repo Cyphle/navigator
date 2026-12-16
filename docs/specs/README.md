@@ -1,7 +1,7 @@
 # Functional specs
 
-Functional vision and definitions of Navigator's themes. High level for now: each theme will be
-detailed later, one at a time.
+> Index of the functional specs, one per theme: vision, definitions, behaviors. Read it to find a
+> theme's spec. High level for now: each theme is detailed when the skill `theme` runs on it.
 
 > **Navigate through your life.** The application that helps you organize and run happily with your
 > life and your family's.

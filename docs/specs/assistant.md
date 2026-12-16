@@ -1,5 +1,7 @@
 # Assistant & AI features
 
+> Functional spec of this theme. Read before working on it; its shared vocabulary (person, item, admin, share) is in [families-and-sharing.md](families-and-sharing.md).
+
 ## Vision
 
 Say what you want; Navigator knows what to do. "Add this expense" is enough: the assistant finds the

@@ -1,5 +1,7 @@
 # Budget
 
+> Functional spec of this theme. Read before working on it; its shared vocabulary (person, item, admin, share) is in [families-and-sharing.md](families-and-sharing.md).
+
 ## Vision
 
 Know where you stand and what's coming, without connecting your bank. Simple and effective.

@@ -1,5 +1,7 @@
 # Families & sharing
 
+> Functional spec of the base theme. Read before working on any theme: all rely on its definitions and behaviors.
+
 ## Vision
 
 Every item is visible only to the circle its admins choose. This is the core of Navigator: every
