@@ -25,8 +25,8 @@ An answer is structured like a scientific report:
 
 Each part's title must be spotted at a glance:
 
-- **terminal**: markdown heading, bold and uppercase: `### **CONTEXT**`. The terminal does not
-  render HTML: a tag like `<u>` shows up as is;
+- **terminal**: a level 1 or 2 markdown heading (`#` or `##`), bold and uppercase:
+  `## **CONTEXT**`. The terminal does not render HTML: a tag like `<u>` shows up as is;
 - **HTML**: bold and underlined: `<strong><u>Context</u></strong>`.
 
 ## Formatting (terminal and HTML)
