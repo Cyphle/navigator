@@ -32,5 +32,8 @@ Each part's title must be spotted at a glance:
 ## Formatting (terminal and HTML)
 
 - A human **scans** a long text: tables and lists rather than paragraphs.
+- **Several items go one per line**, as a list: never chained inline with `·`, `;` or commas.
+  In the terminal, a table cell cannot hold line breaks: when a cell would hold several items, take
+  them out of the table (a short list per entry under the table) or give each item its own row.
 - Markers **signal**: a section ("my observations", "my questions") or an important item. Too much
   bold, italics and underlining hurts readability.
