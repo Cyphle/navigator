@@ -11,7 +11,8 @@
 
 ## Tasks
 
-Run from the repo root or from inside `infra/` or `infra/local/`, same names. The local infra lives in `infra/local/` (compose file, scripts, task file), leaving room for other infra (cloud IaC) beside it.
+Run from the repo root or from inside `infra/` or `infra/local/`, same names. The local infra
+lives in `infra/local/`.
 
 | Task | Does |
 | --- | --- |
@@ -44,4 +45,5 @@ Ports are bound to `127.0.0.1` only. Images are pinned to exact tags in `local/d
 - Keycloak runs `start-dev` on its embedded H2 database: its data is lost when the container is
   removed. No realm is imported yet.
 - Tasks are declared in `local/tasks.toml` and run the `local/*.sh` scripts; the root `mise.toml`
-  loads that file. A chunk moved to its own repo needs its own `mise.toml`.
+  loads that file. Task paths in it are relative to the repo root, because mise runs included
+  tasks from the folder of the root `mise.toml`. A chunk moved to its own repo needs its own `mise.toml`.

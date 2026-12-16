@@ -18,8 +18,11 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 psql_q() { docker compose exec -T postgres psql -U navigator -d navigator -tAc "$1"; }
 
-(cd ../.. && mise run infra:up) # from the repo root (this script runs from infra/local/)
-mise run infra:up # again, from infra/local/: idempotent, a second run succeeds
+# Tasks must work from the repo root, from infra/ and from infra/local/ (this script runs from
+# infra/local/); each later run also proves idempotence: a second up succeeds.
+(cd ../.. && mise run infra:up)
+(cd .. && mise run infra:up)
+mise run infra:up
 
 out=$(psql_q 'select 1' || true)
 [ "$out" = "1" ] || fail "postgres select 1 returned '$out'"
