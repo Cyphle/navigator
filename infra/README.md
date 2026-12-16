@@ -14,6 +14,8 @@
 Run from the repo root or from inside `infra/` or `infra/local/`, same names. The local infra
 lives in `infra/local/`.
 
+`mise tasks` lists them.
+
 | Task | Does |
 | --- | --- |
 | `mise run infra:up` | starts Postgres and Keycloak, returns once both are healthy; safe to rerun |
@@ -43,6 +45,8 @@ Ports are bound to `127.0.0.1` only. Images are pinned to exact tags in `local/d
 - Compose project name: `navigator`; Postgres data lives in the named volume `postgres-data`.
 - Keycloak runs `start-dev` on its embedded H2 database: its data is lost when the container is
   removed. No realm is imported yet.
-- Tasks are declared in `local/tasks.toml` and run the `local/*.sh` scripts; the root `mise.toml`
-  loads that file. Task paths in it are relative to the repo root, because mise runs included
-  tasks from the folder of the root `mise.toml`. A chunk moved to its own repo needs its own `mise.toml`.
+- Tasks are mise file tasks: the scripts in `local/mise-tasks/infra/` (`up.sh`, `down.sh`,
+  `reset.sh`), described by their `#MISE description=` header; the folder gives the `infra:` prefix
+  and mise drops the `.sh`. The root `mise.toml` points at `local/mise-tasks` (`task_config.includes`),
+  so the tasks are found from any folder of the repo. Scripts move to `local/` themselves to find
+  `docker-compose.yml`. A chunk moved to its own repo needs its own `mise.toml`.
