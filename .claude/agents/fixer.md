@@ -16,7 +16,7 @@ The rules in `.claude/rules/` apply. Read the `CLAUDE.md` of the touched chunks.
 
 1. Handle **every blocking remark**; suggestions only if they are safe and local.
 2. Change nothing outside the scope of the feedback.
-3. Make `mise run <chunk>:check` and the touched chunks' tests pass.
+3. Make `mise run <chunk>:check` and the touched chunks' tests pass, when the chunk defines them.
 4. Do not commit or push: the main agent commits the fix.
 
 A remark you disagree with: do not apply it, say why.

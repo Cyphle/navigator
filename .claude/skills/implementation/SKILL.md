@@ -33,7 +33,7 @@ Present their remarks to the human, with yours. The human decides:
 ## 3 · Develop
 
 1. Create the branch `nav-<n>-<slug>` from `main` in a dedicated worktree (`git worktree add`), then
-   `mise run <chunk>:install` for each touched chunk.
+   `mise run <chunk>:install` for each touched chunk that defines it.
 2. One `developer` per touched chunk, in this worktree, with: the ticket, its chunk, the expected
    proof. Chunks with no dependency between them in parallel; otherwise in dependency order (e.g.
    service, then navigator, then front).
@@ -55,8 +55,8 @@ Beyond 3 rounds, stop and escalate the disagreement to the human.
 
 1. Check the proof and the touched chunks' checks yourself; if an API changed, that its callers
    followed.
-2. Run the touched chunks' tests (`mise run <chunk>:test*`); if one fails, a `fixer` fixes, then a
-   new review of the fix. Push the branch.
+2. Run the touched chunks' tests (`mise run <chunk>:test*`, when the chunk has some); if one
+   fails, a `fixer` fixes, then a new review of the fix. Push the branch.
 3. Open the PR to `main`: title `NAV-<n> <title>`, body = objective, what changes, the proof, the
    points to look at.
 4. Move the ticket to **To Review**, link the PR to it. Report to the human.

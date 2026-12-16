@@ -1,0 +1,3 @@
+# Root: no app toolchain (each chunk pins its own). Includes each chunk's file-task folder.
+[task_config]
+includes = ["infra/local/mise-tasks"]
