@@ -31,6 +31,7 @@ example).
   except `infra:*`, which starts the local infra shared by all.
 - **Tickets**: in Linear, Navigator team (`NAV`), Navigator project. No file in the repo cites a
   ticket.
-- **Workflow**: a topic → skill `framing`; tickets → `breakdown`; one ticket → `ticket`.
+- **Workflow**: a topic → skill `framing`; a theme, an epic or a framed topic → tickets with `theme`;
+  one ticket → `ticket`.
   Roles and prohibitions: `.claude/rules/workflow.md`.
 - **Detailed rules**: `.claude/rules/`.

@@ -5,9 +5,9 @@
 | Step | Who | Linear status | Tool |
 | --- | --- | --- | --- |
 | 1 · Framing | human + agent, `product-owner`, `tech-lead` | — | skill `framing` |
-| 2 · Breakdown validated in the terminal, tickets written in Linear | agent | Backlog | skill `breakdown` |
-| 3–4 · Review, challenge, fixes | human, `product-owner`, `tech-lead` | Backlog | skill `breakdown` |
-| 5 · Ready, on explicit agreement | agent | Todo | skill `breakdown` |
+| 2 · Spec of the next slice, split and order validated in the terminal, tickets written in Linear | agent, `product-owner`, `tech-lead` | Backlog | skill `theme` |
+| 3–4 · Review, challenge, fixes | human, `product-owner`, `tech-lead` | Backlog | skill `theme` |
+| 5 · Ready, on explicit agreement | agent | Todo | skill `theme` |
 | 6 · Development, one ticket at a time | `developer` × chunk | In Progress | skill `ticket` |
 | 7 · Review and fixes, in a loop, then PR ready | `code-reviewer`, `fixer` | To Review | skill `ticket` |
 | 8 · Human review and merge | **human** | Done | — |

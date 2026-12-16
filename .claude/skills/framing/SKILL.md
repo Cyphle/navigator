@@ -24,7 +24,7 @@ A **discussion**, not work: nothing is changed until the need is understood.
    topic calls for it. State disagreement frankly.
 3. Ask questions in small, structured batches (`communication.md` rule).
 4. When the need is clear, **propose the form of the deliverable**, which depends on the discussion:
-   a document in the repo, a Linear document, tickets (→ skill `breakdown`), other. The human
+   a document in the repo, a Linear document, tickets (→ skill `theme`), other. The human
    chooses.
 
 Nothing is written without their agreement.
