@@ -10,7 +10,7 @@ detailed later, one at a time.
 
 | Theme | Vision | Spec |
 | --- | --- | --- |
-| Families & sharing | Every item belongs to someone and is visible only to the circle they choose. | [families-and-sharing.md](families-and-sharing.md) |
+| Families & sharing | Every item is visible only to the circle its admins choose. | [families-and-sharing.md](families-and-sharing.md) |
 | Magic lists | Lists that fill themselves and can be reused. | [magic-lists.md](magic-lists.md) |
 | Documents | The family's paperwork, which you can ask questions. | [documents.md](documents.md) |
 | Budget | Know where you stand and what's coming, without connecting your bank. | [budget.md](budget.md) |
@@ -20,7 +20,7 @@ detailed later, one at a time.
 
 ## Principles
 
-- **Families & sharing is the base.** Every other theme relies on its definitions: person, owner,
+- **Families & sharing is the base.** Every other theme relies on its definitions: person, admin,
   share.
 - **Themes are independent.** No links between themes for now (for example between dated tasks and
   task lists).
