@@ -66,7 +66,8 @@ The family is the only item: it tests "visible only to its circle" without anoth
 | A person creates a family: they are its admin, and it is visible to them only. | B1, B2, B6 |
 | An admin adds a member who has an account: the member sees the family. | B9 (add), B10 |
 
-An admin finds the person to add by email, username, first name or last name.
+An admin finds the person to add by exact username or email. Search by name is left out for now:
+it would let anyone find every person in Navigator.
 
 ## Scope
 
