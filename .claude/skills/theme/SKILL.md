@@ -26,9 +26,14 @@ to this file. Linear: team **NAV** (Navigator), project **Navigator**.
 
 ## 2 · Specify just enough 🛑
 
-With the human (two questions at a time at most, `communication.md` rule) and `product-owner`: the
-business rules, edge cases and examples of **the next slice only**. Write them into
-`docs/specs/<theme>.md`. Open questions that do not block the slice stay open.
+With the human (two questions at a time at most, `communication.md` rule) and `product-owner`:
+
+1. **The behaviors of the domain first**: what it can do and its rules, with no screens and no user
+   flows. A user flow means nothing until the domain's possibilities are understood.
+2. **Then the next slice only**, picked from these behaviors: its business rules, edge cases and
+   examples.
+
+Write them into `docs/specs/<theme>.md`. Open questions that do not block the slice stay open.
 
 ## 3 · Split 🛑
 
