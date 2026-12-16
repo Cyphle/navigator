@@ -47,7 +47,7 @@ Applies to every chunk written in Rust (a microservice, for example). A chunk in
 - **Two contexts only communicate through traits**, never by direct import. **The callee exposes its
   contract**: it declares the trait, the caller depends on it.
 - The **shared kernel** (`boundedcontexts/sharedkernel/`) only contains very generic things
-  (`uuid_parser`, `uuid_generator`). A business concept has no place there.
+  (`ulid_parser`, `ulid_generator`). A business concept has no place there.
 
 ## The layers of a context
 
