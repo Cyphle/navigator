@@ -1,0 +1,45 @@
+# Shared local infrastructure (Postgres, Keycloak). LOCAL DEV ONLY: the credentials below are
+# throwaway values, never to be used outside a developer machine.
+name: navigator
+
+services:
+  postgres:
+    image: postgres:17.6
+    environment:
+      POSTGRES_USER: navigator # local-only dev credential
+      POSTGRES_PASSWORD: navigator # local-only dev credential
+      POSTGRES_DB: navigator
+    ports:
+      - "127.0.0.1:${NAVIGATOR_POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U navigator -d navigator"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4.0
+    command: start-dev # embedded H2 storage; no realm import yet
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin # local-only dev credential
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin # local-only dev credential
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:${NAVIGATOR_KEYCLOAK_PORT:-8180}:8080"
+    healthcheck:
+      # No curl in the image: probe the management port (9000) with bash /dev/tcp.
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 &&
+          grep -q '"status": "UP"' <&3
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 20s
+
+volumes:
+  postgres-data:
