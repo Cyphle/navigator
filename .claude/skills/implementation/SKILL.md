@@ -12,6 +12,7 @@ Ticket format: [`ticketing.md`](../discovery/ticketing.md).
 
 1. Read the ticket, its sub-issues and its parent in Linear.
 2. Check that it is in **Todo** and that no other ticket is In Progress. Otherwise, say so and stop.
+3. Move the ticket to **In Progress**.
 
 ## 2 · Challenge 🛑
 
@@ -32,7 +33,7 @@ Present their remarks to the human, with yours. The human decides:
 ## 3 · Develop
 
 1. Create the branch `nav-<n>-<slug>` from `main` in a dedicated worktree (`git worktree add`), then
-   `mise run <chunk>:install` for each touched chunk. Move the ticket to **In Progress**.
+   `mise run <chunk>:install` for each touched chunk.
 2. One `developer` per touched chunk, in this worktree, with: the ticket, its chunk, the expected
    proof. Chunks with no dependency between them in parallel; otherwise in dependency order (e.g.
    service, then navigator, then front).
