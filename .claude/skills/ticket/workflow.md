@@ -5,7 +5,7 @@
 | Step | Who | Linear status | Tool |
 | --- | --- | --- | --- |
 | 1 · Framing | human + agent, `product-owner`, `tech-lead` | — | skill `framing` |
-| 2 · Spec of the next slice, split and order validated in the terminal, tickets written in Linear | agent, `product-owner`, `tech-lead` | Backlog | skill `theme` |
+| 2 · Behaviors of the domain, spec of the next slice, split and order validated in the terminal, tickets written in Linear | agent, `product-owner`, `tech-lead` | Backlog | skill `theme` |
 | 3–4 · Review, challenge, fixes | human, `product-owner`, `tech-lead` | Backlog | skill `theme` |
 | 5 · Ready, on explicit agreement | agent | Todo | skill `theme` |
 | 6 · Development, one ticket at a time | `developer` × chunk | In Progress | skill `ticket` |
