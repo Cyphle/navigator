@@ -1,3 +1,10 @@
+---
+paths:
+  - "**/*.rs"
+  - "**/*.{ts,tsx,js,jsx,vue,svelte}"
+  - "**/*.py"
+---
+
 # Tests — four levels
 
 Each level has its role and its dose. We do not re-test at one level what another already covers.
