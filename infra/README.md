@@ -5,7 +5,8 @@
 
 ## Prerequisites
 
-- [mise](https://mise.jdx.dev) (`mise install` on a fresh clone; the root pins no toolchain).
+- [mise](https://mise.jdx.dev): on a fresh clone run `mise trust` at the repo root first (then
+  `mise install` if a chunk pins tools; the root pins no toolchain).
 - Docker with the Compose plugin, daemon running (Docker Desktop, OrbStack, colima...).
 
 ## Tasks
@@ -17,7 +18,7 @@ Run from the repo root or from inside `infra/`, same names.
 | `mise run infra:up` | starts Postgres and Keycloak, returns once both are healthy; safe to rerun |
 | `mise run infra:down` | stops and removes the containers, keeps the data volumes |
 | `mise run infra:reset` | same as down, and removes the data volumes |
-| `mise run infra:test` | local smoke test (needs Docker): up, checks, down |
+| `mise run infra:test` | local smoke test (needs Docker): up, checks, data kept across down/up; **always ends with the infra stopped** (`infra:down`), even if it was running before |
 
 ## Services
 
@@ -43,3 +44,5 @@ Ports are bound to `127.0.0.1` only. Images are pinned to exact tags in `compose
 - Keycloak runs `start-dev` on its embedded H2 database: its data is lost when the container is
   removed. No realm is imported yet.
 - Tasks are declared in `tasks.toml`, loaded by the root `mise.toml`.
+- `dir = "infra"` in `tasks.toml` resolves against the root `mise.toml`: a chunk moved to its own
+  repo needs its own `mise.toml`.

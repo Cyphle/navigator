@@ -9,7 +9,7 @@ if ! docker info >/dev/null 2>&1; then
   echo "Docker daemon is not running: start Docker (Docker Desktop, OrbStack, colima...) and retry." >&2
   exit 1
 fi
-docker compose up -d --wait
+docker compose up -d --wait --wait-timeout 300
 '''
 
 ["infra:down"]

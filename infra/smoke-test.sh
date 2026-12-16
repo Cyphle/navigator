@@ -9,22 +9,30 @@ trap 'mise run infra:down >/dev/null 2>&1 || true' EXIT
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
-mise run infra:up
-mise run infra:up # idempotent: a second run succeeds
+psql_q() { docker compose exec -T postgres psql -U navigator -d navigator -tAc "$1"; }
 
-out=$(docker compose exec -T postgres psql -U navigator -d navigator -tAc 'select 1')
+(cd .. && mise run infra:up) # from the repo root (this script runs from infra/)
+mise run infra:up # again, from infra/: idempotent, a second run succeeds
+
+out=$(psql_q 'select 1')
 [ "$out" = "1" ] || fail "postgres select 1 returned '$out'"
-echo "ok: postgres answers select 1 (port $pg_port)"
+echo "ok: postgres answers select 1 inside the container"
+(exec 3<>"/dev/tcp/127.0.0.1/${pg_port}") 2>/dev/null || fail "postgres does not accept TCP on 127.0.0.1:${pg_port}"
+echo "ok: postgres accepts TCP on host 127.0.0.1:${pg_port}"
 
 code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${kc_port}/realms/master")
 [ "$code" = "200" ] || fail "keycloak /realms/master returned $code"
-echo "ok: keycloak answers 200 on /realms/master (port $kc_port)"
+echo "ok: keycloak answers 200 on host 127.0.0.1:${kc_port}/realms/master"
 
 tasks=$(mise tasks)
-for t in infra:up infra:down infra:reset; do
-  echo "$tasks" | grep -q "^$t " || fail "mise tasks does not list $t"
+for t in infra:up infra:down infra:reset infra:test; do
+  echo "$tasks" | grep -Eq "^$t +[^ ]" || fail "mise tasks does not list $t with a description"
 done
-echo "ok: mise tasks lists infra:up, infra:down, infra:reset"
+echo "ok: mise tasks lists infra:up, infra:down, infra:reset, infra:test with descriptions"
+
+marker="marker-$$-$(date +%s)"
+psql_q 'create table if not exists smoke_marker(v text)' >/dev/null
+psql_q "insert into smoke_marker values ('$marker')" >/dev/null
 
 mise run infra:down
 left=$(docker ps -q --filter label=com.docker.compose.project=navigator)
@@ -32,4 +40,10 @@ left=$(docker ps -q --filter label=com.docker.compose.project=navigator)
 docker volume ls -q --filter label=com.docker.compose.project=navigator | grep -q . \
   || fail "data volume was not kept by infra:down"
 echo "ok: down leaves no running container and keeps the volume"
+
+mise run infra:up
+back=$(psql_q "select v from smoke_marker where v = '$marker'")
+[ "$back" = "$marker" ] || fail "data written before down is missing after up"
+echo "ok: data written before down is still there after up"
+psql_q 'drop table smoke_marker' >/dev/null
 echo "PASS"
