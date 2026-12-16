@@ -58,9 +58,9 @@ sub-issues.
 
 One sentence: the step, in its chunk and layer. Tasks follow the build order, for example:
 
-1. `<microservice>`: implement the domain;
-2. `<microservice>`: the API;
-3. `orchestrator`: call the new function;
+1. `<service>`: implement the domain;
+2. `<service>`: the API;
+3. `navigator`: call the new function;
 4. `front`: the screen.
 
 ## The scope
@@ -69,7 +69,7 @@ One sentence: the step, in its chunk and layer. Tasks follow the build order, fo
 - **One edge case = one ticket.**
 - **Functional first**: tickets are functional; front and back are not split into separate tickets.
   The technical split is in the tasks.
-- An API (HTTP, MCP) created or changed is so in the same ticket, in the service that exposes it and
+- An API created or changed is so in the same ticket, in the service that exposes it and
   in its callers.
 
 ## The order

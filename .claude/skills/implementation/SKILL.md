@@ -35,7 +35,7 @@ Present their remarks to the human, with yours. The human decides:
    `mise run <chunk>:install` for each touched chunk. Move the ticket to **In Progress**.
 2. One `developer` per touched chunk, in this worktree, with: the ticket, its chunk, the expected
    proof. Chunks with no dependency between them in parallel; otherwise in dependency order (e.g.
-   microservice, then orchestrator, then front).
+   service, then navigator, then front).
 3. When a developer is done, commit their part: one commit per chunk, prefixed `NAV-<n>`.
 
 A blocked developer (impossible proof…): escalate to the human, who decides.

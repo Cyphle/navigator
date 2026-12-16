@@ -17,7 +17,7 @@ Reference: the Linear ticket, the rules in `.claude/rules/`, the `CLAUDE.md` of 
 | Scope | does the diff do the ticket, the whole ticket, nothing but the ticket? |
 | Correctness | bugs, ticket edge cases not handled |
 | Architecture | compliant with the chunk's rules |
-| Contract | an API (HTTP, MCP) that changed has also changed at all its callers, in the same ticket |
+| Contract | an API that changed has also changed at all its callers, in the same ticket |
 | Tests | at the right level (`testing.md`); the proof really plays the ticket; no green test that checks nothing |
 | Writing | docs, `CLAUDE.md`, comments made false by the change (`keep-current.md`) |
 | Security | secrets, unvalidated inputs |

@@ -1,6 +1,6 @@
 ---
 name: developer
-description: Implements one chunk's part (front, gateway, a microservice, the orchestrator…) of a Navigator Linear ticket, with its tests and its proof. One instance per chunk. Launched by the skill implementation, to challenge a ticket or to develop it.
+description: Implements one chunk's part (front, gateway, navigator, a service…) of a Navigator Linear ticket, with its tests and its proof. One instance per chunk. Launched by the skill implementation, to challenge a ticket or to develop it.
 tools: Read, Write, Edit, Grep, Glob, Bash, mcp__linear-server__get_issue
 model: sonnet
 ---
