@@ -6,6 +6,8 @@
 - **A reference is cited with its subject.** A cited document, ticket or ADR comes with a short note
   on what it is. No piling up of references.
 - **A question opens a discussion**; it asks for no work. We discuss before launching anything.
+- **Two questions at a time, at most.** More than one question means a conversation: we discuss
+  them as such, one after the other. Too many questions mean the work is too big: split it.
 
 ## Medium
 

@@ -26,9 +26,9 @@ to this file. Linear: team **NAV** (Navigator), project **Navigator**.
 
 ## 2 · Specify just enough 🛑
 
-With the human (questions in small batches) and `product-owner`: the business rules, edge cases and
-examples of **the next slice only**. Write them into `docs/specs/<theme>.md`. Open questions that do
-not block the slice stay open.
+With the human (two questions at a time at most, `communication.md` rule) and `product-owner`: the
+business rules, edge cases and examples of **the next slice only**. Write them into
+`docs/specs/<theme>.md`. Open questions that do not block the slice stay open.
 
 ## 3 · Split 🛑
 
