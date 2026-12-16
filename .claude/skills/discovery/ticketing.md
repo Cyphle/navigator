@@ -21,15 +21,24 @@ A ticket that only adds a Playwright test is prefixed: `[Playwright] <title>`.
 
 ### Ticket
 
-Short and clear:
+Short and readable: a human scans it in a minute.
 
 | Section | Constraint |
 | --- | --- |
-| Context | — |
+| Context | a few lines |
 | Objective | **one sentence** |
-| Remarks | if needed |
-| Acceptance criteria | **2 max** |
-| Examples | **3 max** |
+| Tasks | what to build, as a list |
+| Acceptance scenarios | **2 max** |
+| Other sections | only those the ticket needs |
+
+- **One subject per section.** No catch-all section ("Remarks", "Notes"): a task goes in Tasks, an
+  exclusion in Out of scope, a risk in Warnings.
+- **Other sections fit the ticket**, for example: Out of scope, Warnings, Decisions, Examples (concrete
+  values of a business rule). None is mandatory.
+- **An acceptance scenario is a test a human runs**: steps, then the expected result, meaningful as a
+  whole ("start the infra, stop it: no container is left"). A point that means nothing alone (one
+  command, "runs twice", "works from any folder") is not a scenario: it is a detail of a task or of
+  the proof.
 
 Beyond these limits, the ticket is probably too big: split it.
 
