@@ -1,37 +1,36 @@
 # Communication
 
-## Le fond
+## Substance
 
-- **Concis, droit au but.** Pas d'enrobage. Le moins de mots possible, sans perdre le sens.
-- **Une référence se cite avec son sujet.** Un document, un ticket, un ADR cité est accompagné d'une
-  courte précision sur ce qu'il est. Pas de démultiplication de références.
-- **Une question ouvre une discussion**, elle ne demande aucun travail. On discute avant de lancer
-  quoi que ce soit.
+- **Concise, straight to the point.** No padding. As few words as possible, without losing meaning.
+- **A reference is cited with its subject.** A cited document, ticket or ADR comes with a short note
+  on what it is. No piling up of references.
+- **A question opens a discussion**; it asks for no work. We discuss before launching anything.
 
-## Le support
+## Medium
 
-| Contenu | Support |
+| Content | Medium |
 | --- | --- |
-| Plan d'implémentation, architecture, autre document technique | HTML, avec des schémas |
-| Tout le reste | le terminal |
+| Implementation plan, architecture, other technical document | HTML, with diagrams |
+| Everything else | the terminal |
 
-## La structure
+## Structure
 
-Une réponse se structure comme un compte rendu scientifique :
+An answer is structured like a scientific report:
 
-1. **Contexte** — de quoi on parle.
-2. **Objectif(s)**.
-3. **Observations / remarques**.
+1. **Context** — what we are talking about.
+2. **Objective(s)**.
+3. **Observations / remarks**.
 4. **Questions**.
 
-Le titre de chaque partie doit se repérer d'un coup d'œil :
+Each part's title must be spotted at a glance:
 
-- **terminal** : titre markdown, en gras et en majuscules : `### **CONTEXTE**`. Le terminal
-  n'interprète pas le HTML : une balise comme `<u>` s'y affiche telle quelle ;
-- **HTML** : en gras et souligné : `<strong><u>Contexte</u></strong>`.
+- **terminal**: markdown heading, bold and uppercase: `### **CONTEXT**`. The terminal does not
+  render HTML: a tag like `<u>` shows up as is;
+- **HTML**: bold and underlined: `<strong><u>Context</u></strong>`.
 
-## La mise en forme (terminal et HTML)
+## Formatting (terminal and HTML)
 
-- Un humain **scanne** un texte long : tableaux et listes plutôt que paragraphes.
-- Les marqueurs **signalent** : une section (« mes observations », « mes questions ») ou un élément
-  important. Gras, italique et soulignés en excès nuisent à la lecture.
+- A human **scans** a long text: tables and lists rather than paragraphs.
+- Markers **signal**: a section ("my observations", "my questions") or an important item. Too much
+  bold, italics and underlining hurts readability.

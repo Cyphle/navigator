@@ -1,33 +1,33 @@
-# Le workflow en détail
+# The workflow in detail
 
-## Les étapes
+## The steps
 
-| Étape | Qui | Statut Linear | Outil |
+| Step | Who | Linear status | Tool |
 | --- | --- | --- | --- |
-| 1 · Cadrage | humain + agent, `product-owner`, `tech-lead` | — | skill `cadrage` |
-| 2 · Découpage validé en terminal, tickets écrits dans Linear | agent | Backlog | skill `decoupage` |
-| 3–4 · Relecture, challenge, corrections | humain, `product-owner`, `tech-lead` | Backlog | skill `decoupage` |
-| 5 · Prêts, sur accord explicite | agent | Todo | skill `decoupage` |
-| 6 · Développement, un ticket à la fois | `developer` × chunk | In Progress | skill `ticket` |
-| 7 · Revue et corrections, en boucle, puis PR prête | `code-reviewer`, `fixer` | To Review | skill `ticket` |
-| 8 · Revue humaine et merge | **humain** | Done | — |
-| 9 · Déploiement | humain | — | — |
+| 1 · Framing | human + agent, `product-owner`, `tech-lead` | — | skill `framing` |
+| 2 · Breakdown validated in the terminal, tickets written in Linear | agent | Backlog | skill `breakdown` |
+| 3–4 · Review, challenge, fixes | human, `product-owner`, `tech-lead` | Backlog | skill `breakdown` |
+| 5 · Ready, on explicit agreement | agent | Todo | skill `breakdown` |
+| 6 · Development, one ticket at a time | `developer` × chunk | In Progress | skill `ticket` |
+| 7 · Review and fixes, in a loop, then PR ready | `code-reviewer`, `fixer` | To Review | skill `ticket` |
+| 8 · Human review and merge | **human** | Done | — |
+| 9 · Deployment | human | — | — |
 
-## La preuve avant To Review
+## The proof before To Review
 
-Un ticket ne passe en To Review que si un test automatique, lancé en local, prouve qu'il est fait.
+A ticket only moves to To Review if an automated test, run locally, proves it is done.
 
-| Le ticket touche | Preuve |
+| The ticket touches | Proof |
 | --- | --- |
-| le front web | tests unitaires |
-| un service seul | si nécessaire, un test de bout en bout de l'API jusqu'à la base |
+| the web front | unit tests |
+| a single service | if needed, an end-to-end test from the API down to the database |
 
-Un test lourd (Playwright, e2e) ne s'écrit que si un scénario fait sens : on en
-discute avec l'humain, jamais par défaut.
+A heavy test (Playwright, e2e) is only written if a scenario makes sense: it is discussed with the
+human, never by default.
 
-## Git : trunk based, par PR
+## Git: trunk based, through PRs
 
-- `main` est le tronc. Une branche **courte** par ticket (`nav-42-<slug>`), une PR vers `main`.
-- Avant chaque push, le hook git `.githooks/pre-push` (activé par `git config core.hooksPath
-  .githooks`) lance tous les tests de tous les chunks (tasks `<chunk>:test*`). S'il
-  bloque le push, un `fixer` corrige ce qui casse, puis on repousse.
+- `main` is the trunk. One **short-lived** branch per ticket (`nav-42-<slug>`), one PR to `main`.
+- Before each push, the git hook `.githooks/pre-push` (enabled by `git config core.hooksPath
+  .githooks`) runs every test of every chunk (tasks `<chunk>:test*`). If it blocks the push, a
+  `fixer` fixes what breaks, then we push again.

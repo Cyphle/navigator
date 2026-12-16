@@ -1,50 +1,49 @@
 ---
 name: ticket
-description: Étapes 6 et 7 du workflow. Développer un ticket Linear en Todo jusqu'à une PR prête pour la revue humaine. Développeurs par chunk, puis boucle revue (code-reviewer) / correction (fixer). À utiliser quand l'humain lance un ticket (ex. « lance NAV-42 »).
+description: Steps 6 and 7 of the workflow. Develop a Linear ticket in Todo up to a PR ready for human review. Developers per chunk, then a review (code-reviewer) / fix (fixer) loop. Use when the human launches a ticket (e.g. "launch NAV-42").
 ---
 
 # Ticket
 
-Un ticket à la fois. Étapes, preuve et git : [`workflow.md`](workflow.md), à côté de ce fichier.
+One ticket at a time. Steps, proof and git: [`workflow.md`](workflow.md), next to this file.
 
-## 1 · Démarrer
+## 1 · Start
 
-1. Lire le ticket, ses sous-tickets et son parent dans Linear.
-2. Vérifier qu'il est en **Todo** et qu'aucun autre ticket n'est In Progress. Sinon, le dire et
-   s'arrêter.
-3. Créer la branche `nav-<n>-<slug>` depuis `main` dans un worktree dédié
-   (`git worktree add`), puis `mise run <chunk>:install` pour chaque chunk (le hook de pre-push
-   teste tous les chunks). Passer le ticket en **In Progress**.
+1. Read the ticket, its sub-tickets and its parent in Linear.
+2. Check that it is in **Todo** and that no other ticket is In Progress. Otherwise, say so and stop.
+3. Create the branch `nav-<n>-<slug>` from `main` in a dedicated worktree (`git worktree add`), then
+   `mise run <chunk>:install` for each chunk (the pre-push hook tests every chunk). Move the ticket
+   to **In Progress**.
 
-## 2 · Développer
+## 2 · Develop
 
-Un `developer` par chunk touché, dans ce worktree, avec : le ticket, son chunk, la preuve attendue.
-Les chunks sans dépendance entre eux se font en parallèle ; sinon dans l'ordre des dépendances
-(ex. microservice, puis orchestrateur, puis front).
+One `developer` per touched chunk, in this worktree, with: the ticket, its chunk, the expected proof.
+Chunks with no dependency between them are done in parallel; otherwise in dependency order (e.g.
+microservice, then orchestrator, then front).
 
-Quand un developer a fini, commiter sa part : un commit par chunk, en anglais, préfixé `NAV-<n>`.
+When a developer is done, commit their part: one commit per chunk, prefixed `NAV-<n>`.
 
-Un developer bloqué (preuve impossible…) : remonter à l'humain, qui décide.
+A blocked developer (impossible proof…): escalate to the human, who decides.
 
-## 3 · Revue et corrections
+## 3 · Review and fixes
 
-Boucle, jusqu'à une revue sans bloquant :
+Loop, until a review with no blocking remark:
 
-1. Un `code-reviewer` relit `git diff main...<branche>`.
-2. S'il y a des bloquants : un `fixer` (jamais ce relecteur) les corrige ; commiter sa correction.
-3. Une **nouvelle** instance de `code-reviewer` relit le résultat.
+1. A `code-reviewer` reviews `git diff main...<branch>`.
+2. If there are blocking remarks: a `fixer` (never that reviewer) fixes them; commit the fix.
+3. A **new** `code-reviewer` instance reviews the result.
 
-Au-delà de 3 tours, s'arrêter et remonter le désaccord à l'humain.
+Beyond 3 rounds, stop and escalate the disagreement to the human.
 
 ## 4 · PR
 
-1. Vérifier soi-même la preuve et les checks des chunks touchés ; si une API a changé, que ses
-   appelants ont suivi.
-2. Pousser la branche. Le hook de pre-push lance tous les tests ; s'il bloque, un `fixer` corrige,
-   puis nouvelle revue de la correction. S'il bloque faute de task de test ou parce que `mise`
-   échoue, remonter à l'humain.
-3. Ouvrir la PR vers `main` : titre `NAV-<n> <titre>`, corps = objectif, ce qui change, la preuve,
-   les points à regarder.
-4. Passer le ticket en **To Review**, y lier la PR. Rendre compte à l'humain.
+1. Check the proof and the touched chunks' checks yourself; if an API changed, that its callers
+   followed.
+2. Push the branch. The pre-push hook runs all the tests; if it blocks, a `fixer` fixes, then a new
+   review of the fix. If it blocks for lack of a test task or because `mise` fails, escalate to the
+   human.
+3. Open the PR to `main`: title `NAV-<n> <title>`, body = objective, what changes, the proof, the
+   points to look at.
+4. Move the ticket to **To Review**, link the PR to it. Report to the human.
 
-Jamais de merge, jamais de passage en Done : c'est l'humain. Après son merge, supprimer le worktree.
+Never merge, never move to Done: that is the human's job. After their merge, delete the worktree.

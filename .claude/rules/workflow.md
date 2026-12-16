@@ -1,17 +1,17 @@
 # Workflow
 
-L'humain ne parle qu'à l'**agent principal**, qui orchestre les sous-agents et lui rend compte. Le
-workflow est **évolutif** : un rôle, un skill ou un hook s'ajoute quand un besoin réel apparaît.
+The human only talks to the **main agent**, which orchestrates the subagents and reports back. The
+workflow is **evolving**: a role, a skill or a hook is added when a real need appears.
 
-| Rôle | Agent |
+| Role | Agent |
 | --- | --- |
-| sachant métier (PM/PO) | `product-owner` |
-| sachant technique (tech lead) | `tech-lead` |
-| code, un chunk par instance | `developer` |
-| relecture, jamais l'auteur | `code-reviewer` |
-| correction, jamais le relecteur | `fixer` |
+| domain expert (PM/PO) | `product-owner` |
+| technical expert (tech lead) | `tech-lead` |
+| code, one chunk per instance | `developer` |
+| review, never the author | `code-reviewer` |
+| fixing, never the reviewer | `fixer` |
 
-- Un agent ne merge jamais et ne passe jamais un ticket en Done.
-- Chaque modification du harnais (`.claude/`, `CLAUDE.md`, `.githooks/`) fait son propre commit,
-  distinct du code et des autres modifications du harnais.
-- Étapes, statuts Linear, preuve et git : [`.claude/skills/ticket/workflow.md`](../skills/ticket/workflow.md).
+- An agent never merges and never moves a ticket to Done.
+- Each change to the harness (`.claude/`, `CLAUDE.md`, `.githooks/`) gets its own commit, separate
+  from code and from other harness changes.
+- Steps, Linear statuses, proof and git: [`.claude/skills/ticket/workflow.md`](../skills/ticket/workflow.md).

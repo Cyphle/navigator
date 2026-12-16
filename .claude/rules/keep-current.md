@@ -1,12 +1,12 @@
-# Un écrit est à jour, ou il est remonté
+# Writing is current, or it is reported
 
-Une information écrite qui n'est plus vraie est une **indirection fausse** : un humain ou un agent la
-suit, et elle l'emmène au mauvais endroit, avec des conséquences qui peuvent être graves. Cela vaut
-pour tout ce qui est écrit : `CLAUDE.md`, règles, docs, README, ADR, commentaires de code, noms, tests
-qui prétendent garder quelque chose.
+A written piece of information that is no longer true is a **false pointer**: a human or an agent
+follows it, and it takes them to the wrong place, with consequences that can be serious. This holds
+for everything written: `CLAUDE.md`, rules, docs, READMEs, ADRs, code comments, names, tests that
+claim to guard something.
 
-- **Un changement met à jour, dans le même tour, tout écrit qu'il rend faux.**
-- **Un écrit faux ou périmé qu'on croise est remonté**, même hors du périmètre de la tâche : on dit
-  à l'auteur ce qui est faux et pourquoi. Il décide de la correction.
-- **Un test qui passe sans rien vérifier** (dossier absent, liste vide) est un écrit faux : son vert
-  affirme une garantie qui n'existe pas.
+- **A change updates, in the same turn, everything written that it makes false.**
+- **False or stale writing you come across is reported**, even outside the task's scope: tell the
+  author what is wrong and why. They decide on the fix.
+- **A test that passes without checking anything** (missing folder, empty list) is false writing:
+  its green claims a guarantee that does not exist.

@@ -4,81 +4,80 @@ paths:
   - "**/Cargo.toml"
 ---
 
-# Architecture d'un chunk Rust — hexagonale, découpée en bounded contexts (DDD)
+# Architecture of a Rust chunk — hexagonal, split into bounded contexts (DDD)
 
-S'applique à chaque chunk écrit en Rust (un microservice, par exemple). Un chunk dans une autre
-techno (Python…) aura sa propre règle, à écrire avec lui.
+Applies to every chunk written in Rust (a microservice, for example). A chunk in another technology
+(Python…) will get its own rule, written along with it.
 
 ```
 <chunk>/
-├── config/                      # configuration YAML
-│   ├── config.yml               # profil par défaut : "prod"
-│   └── config-<profil>.yml      # surcharge config.yml quand un autre profil est actif
-├── migrations/                  # fichiers SQL de migration de la base
+├── config/                      # YAML configuration
+│   ├── config.yml               # default profile: "prod"
+│   └── config-<profile>.yml     # overrides config.yml when another profile is active
+├── migrations/                  # SQL database migration files
 └── src/
-    ├── main.rs                  # point de lancement de l'application
-    ├── config/                  # uniquement du Rust : actix, connexions aux bases, lecture des
-    │                            # fichiers de config, config de sécurité… Peut exposer des fonctions
-    │                            # qui fournissent des objets (ex. le pool de connexions)
+    ├── main.rs                  # application entry point
+    ├── config/                  # Rust only: actix, database connections, reading config files,
+    │                            # security config… May expose functions that provide objects
+    │                            # (e.g. the connection pool)
     ├── boundedcontexts/
-    │   ├── sharedkernel/        # structures et fonctions partagées, très génériques uniquement
-    │   └── <contexte>/
-    │       ├── domain/          # structures et fonctions métier, traits (ports). Aucun import d'infra
-    │       ├── usecases/        # un fichier par use case : l'orchestration domaine ↔ infra
-    │       ├── infra/           # effets de bord : HTTP, messaging, base de données…
-    │       │   ├── repositories/  # accès aux bases + structures stockées (`…Entity`)
-    │       │   └── http/          # endpoints + DTO (`…View` pour ce qui part au client)
-    │       └── config/          # config propre au contexte, si besoin
+    │   ├── sharedkernel/        # shared structures and functions, very generic ones only
+    │   └── <context>/
+    │       ├── domain/          # business structures and functions, traits (ports). No infra import
+    │       ├── usecases/        # one file per use case: the domain ↔ infra orchestration
+    │       ├── infra/           # side effects: HTTP, messaging, database…
+    │       │   ├── repositories/  # database access + stored structures (`…Entity`)
+    │       │   └── http/          # endpoints + DTOs (`…View` for what goes to the client)
+    │       └── config/          # context-specific config, if needed
     ├── security/                # middlewares (token checker), endpoints (info),
-    │                            # helpers (introspection du jeton). Sa config est dans src/config/
-    ├── technical/               # observabilité, endpoints techniques (/health, /liveness…).
-    │                            # Sa config est dans src/config/
-    └── testing/                 # aides aux tests : fixtures, factories d'objets de test…
+    │                            # helpers (token introspection). Its config is in src/config/
+    ├── technical/               # observability, technical endpoints (/health, /liveness…).
+    │                            # Its config is in src/config/
+    └── testing/                 # test helpers: fixtures, test object factories…
 ```
 
 ## Configuration
 
-- Sans profil, on est en **prod** : seul `config/config.yml` est lu.
-- Avec un profil `<profil>`, `config/config-<profil>.yml` est lu **par-dessus** `config.yml`.
+- Without a profile, we are in **prod**: only `config/config.yml` is read.
+- With a profile `<profile>`, `config/config-<profile>.yml` is read **on top of** `config.yml`.
 
 ## Bounded contexts
 
-- Chaque contexte métier a son dossier sous `src/boundedcontexts/`.
-- **Deux contextes ne communiquent qu'à travers des traits**, jamais par import direct. **C'est
-  l'appelé qui expose son contrat** : il déclare le trait, l'appelant en dépend.
-- Le **shared kernel** (`boundedcontexts/sharedkernel/`) ne contient que du très générique
-  (`uuid_parser`, `uuid_generator`). Un concept métier n'y a pas sa place.
+- Each business context has its folder under `src/boundedcontexts/`.
+- **Two contexts only communicate through traits**, never by direct import. **The callee exposes its
+  contract**: it declares the trait, the caller depends on it.
+- The **shared kernel** (`boundedcontexts/sharedkernel/`) only contains very generic things
+  (`uuid_parser`, `uuid_generator`). A business concept has no place there.
 
-## Les couches d'un contexte
+## The layers of a context
 
-- **`domain/`** — les structures métier et les fonctions métier qui s'appliquent dessus. **Aucun
-  import venant de l'infrastructure.** Quand le domaine a besoin d'un effet de bord (stockage,
-  appel externe), il **déclare le trait** ; l'infra l'implémente.
-- **`infra/`** — tout ce qui fait un effet de bord : appels et endpoints HTTP, messaging, accès base…
-  - **`repositories/`** — les accès aux bases et les structures stockées. Struct suffixée **`Entity`**,
-    fichier suffixé **`_entity`** (`CalendarEntity` dans `calendar_entity.rs`). La table, elle,
-    ne prend pas le suffixe.
-  - **`http/`** — les endpoints et leurs DTO. Ce qui est envoyé au client est suffixé **`View`**, son
-    fichier **`_view`** (`CalendarView` dans `calendar_view.rs`).
-- **`usecases/`** — **un fichier par use case**. Un use case orchestre le domaine et l'infra ; il ne
-  porte **pas** l'intelligence métier. C'est là que sont appelés les mappings d'une couche à l'autre
-  (http ↔ domaine ↔ repository). **Très peu, voire aucune, structure de données propre à cette
-  couche.**
-  - Nom du fichier : **verbe à l'infinitif + objet explicite + `_use_case`** —
-    `create_user_account_use_case.rs`.
-- **`config/`** — seulement si le contexte a une configuration qui lui est propre.
+- **`domain/`** — the business structures and the business functions that apply to them. **No
+  import from the infrastructure.** When the domain needs a side effect (storage, external call), it
+  **declares the trait**; the infra implements it.
+- **`infra/`** — everything that has a side effect: HTTP calls and endpoints, messaging, database
+  access…
+  - **`repositories/`** — database access and stored structures. Struct suffixed **`Entity`**, file
+    suffixed **`_entity`** (`CalendarEntity` in `calendar_entity.rs`). The table itself does not take
+    the suffix.
+  - **`http/`** — the endpoints and their DTOs. What is sent to the client is suffixed **`View`**,
+    its file **`_view`** (`CalendarView` in `calendar_view.rs`).
+- **`usecases/`** — **one file per use case**. A use case orchestrates the domain and the infra; it
+  does **not** carry the business intelligence. This is where mappings from one layer to another are
+  called (http ↔ domain ↔ repository). **Very few, if any, data structures of its own in this
+  layer.**
+  - File name: **verb + explicit object + `_use_case`** — `create_user_account_use_case.rs`.
+- **`config/`** — only if the context has a configuration of its own.
 
 ## Tests
 
-- `src/testing/` est visible des tests unitaires **et** des tests d'intégration de `tests/` : il n'est
-  donc pas réservé à `#[cfg(test)]`.
+- `src/testing/` is visible to unit tests **and** to the integration tests in `tests/`: so it is not
+  restricted to `#[cfg(test)]`.
 
-## Règles de code
+## Code rules
 
-- **Un fichier `mod` par dossier**, importé là où il faut : chaque dossier est un package
-  exportable.
-- **Fonctionnel au maximum**, mais avec de l'**encapsulation** : la visibilité des structures et des
-  fonctions est réglée au plus juste (`pub(crate)`, `pub(super)`, privé), pour que rien ne fuie.
-- **Plus de fichiers, plus courts**, plutôt que de gros fichiers.
-- **Nommage très fonctionnel** : un nom dit ce que la chose fait ou est dans le métier, pas la
-  couche technique à laquelle elle appartient.
+- **One `mod` file per folder**, imported where needed: each folder is an exportable package.
+- **As functional as possible**, but with **encapsulation**: the visibility of structures and
+  functions is set as tight as possible (`pub(crate)`, `pub(super)`, private), so that nothing leaks.
+- **More, shorter files**, rather than big files.
+- **Very functional naming**: a name says what the thing does or is in the business, not the
+  technical layer it belongs to.

@@ -1,41 +1,41 @@
-# Tests — quatre niveaux
+# Tests — four levels
 
-Chaque niveau a son rôle et sa dose. On ne re-teste pas à un niveau ce qu'un autre couvre déjà.
+Each level has its role and its dose. We do not re-test at one level what another already covers.
 
-## Tests unitaires
+## Unit tests
 
-- **Un seul test par fonction.**
-- Exception : un **morceau d'algorithme complexe** (un calcul, par exemple) a droit à plusieurs tests.
-- **Pas de test unitaire** pour les mappers, getters et setters.
+- **One test per function.**
+- Exception: a **piece of complex algorithm** (a calculation, for example) may have several tests.
+- **No unit test** for mappers, getters and setters.
 
-## Tests d'intégration
+## Integration tests
 
-- Ils testent les **connexions aux effets de bord** : par exemple les fonctions d'accès à la base qui
-  contiennent du SQL.
-- Ce sont des tests longs, donc on ne couvre pas tous les cas : **2 tests maximum par fonction**.
+- They test the **connections to side effects**: for example the database access functions that
+  contain SQL.
+- They are slow tests, so we do not cover every case: **2 tests max per function**.
 
-## Tests de domaine
+## Domain tests
 
-- Ils traversent **un use case métier en boîte noire**.
-- Ce sont les **tests d'acceptance** : ils couvrent **tous les cas métier et les edge cases métier**.
+- They go through **a business use case as a black box**.
+- They are the **acceptance tests**: they cover **all business cases and business edge cases**.
 
-## Tests de comportement
+## Behavior tests
 
-- Ils traversent **toute la pile** : la couche API, et la base de données en testcontainer
-  (localstack pour les services cloud).
-- **Peu nombreux** : uniquement le **scénario nominal**.
-- Ce sont des tests longs. Pour l'instant, le hook de pre-push les lance avec tous les autres ;
-  le pipeline d'intégration reste à définir.
+- They go through **the whole stack**: the API layer, and the database in a testcontainer
+  (localstack for cloud services).
+- **Few of them**: only the **happy path**.
+- They are slow tests. For now, the pre-push hook runs them with all the others; the integration
+  pipeline is yet to be defined.
 
 ## Front
 
-- Dans le front web, les tests sont **plutôt unitaires**.
-- Un **test d'intégration** peut jouer un parcours dans un vrai navigateur (Playwright). Il ne
-  s'écrit que si le scénario fait sens, après discussion avec l'humain.
+- In the web front, tests are **mostly unit tests**.
+- An **integration test** may play a journey in a real browser (Playwright). It is only written if
+  the scenario makes sense, after discussion with the human.
 
-## Emplacement dans un chunk Rust
+## Location in a Rust chunk
 
-- **Unitaires** : dans le fichier testé, en `#[cfg(test)] mod tests`.
-- **Intégration** : `tests/integration/`.
-- **Domaine** : `tests/domain/`.
-- **Comportement** : `tests/behavior/`.
+- **Unit**: in the tested file, in `#[cfg(test)] mod tests`.
+- **Integration**: `tests/integration/`.
+- **Domain**: `tests/domain/`.
+- **Behavior**: `tests/behavior/`.
