@@ -11,7 +11,7 @@
 
 ## Tasks
 
-Run from the repo root or from inside `infra/`, same names.
+Run from the repo root or from inside `infra/` or `infra/local/`, same names. The local infra lives in `infra/local/` (compose file, scripts, task file), leaving room for other infra (cloud IaC) beside it.
 
 | Task | Does |
 | --- | --- |
@@ -22,7 +22,7 @@ Run from the repo root or from inside `infra/`, same names.
 
 ## Services
 
-Ports are bound to `127.0.0.1` only. Images are pinned to exact tags in `compose.yaml`.
+Ports are bound to `127.0.0.1` only. Images are pinned to exact tags in `local/docker-compose.yml`.
 
 | Service | Image | Default port | Env override | URL |
 | --- | --- | --- | --- | --- |
@@ -43,6 +43,5 @@ Ports are bound to `127.0.0.1` only. Images are pinned to exact tags in `compose
 - Compose project name: `navigator`; Postgres data lives in the named volume `postgres-data`.
 - Keycloak runs `start-dev` on its embedded H2 database: its data is lost when the container is
   removed. No realm is imported yet.
-- Tasks are declared in `tasks.toml`, loaded by the root `mise.toml`.
-- `dir = "infra"` in `tasks.toml` resolves against the root `mise.toml`: a chunk moved to its own
-  repo needs its own `mise.toml`.
+- Tasks are declared in `local/tasks.toml` and run the `local/*.sh` scripts; the root `mise.toml`
+  loads that file. A chunk moved to its own repo needs its own `mise.toml`.

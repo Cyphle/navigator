@@ -18,8 +18,8 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 psql_q() { docker compose exec -T postgres psql -U navigator -d navigator -tAc "$1"; }
 
-(cd .. && mise run infra:up) # from the repo root (this script runs from infra/)
-mise run infra:up # again, from infra/: idempotent, a second run succeeds
+(cd ../.. && mise run infra:up) # from the repo root (this script runs from infra/local/)
+mise run infra:up # again, from infra/local/: idempotent, a second run succeeds
 
 out=$(psql_q 'select 1' || true)
 [ "$out" = "1" ] || fail "postgres select 1 returned '$out'"

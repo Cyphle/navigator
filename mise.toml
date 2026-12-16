@@ -1,3 +1,3 @@
 # Root: no app toolchain (each chunk pins its own). Loads each chunk's task file.
 [task_config]
-includes = ["infra/tasks.toml"]
+includes = ["infra/local/tasks.toml"]
