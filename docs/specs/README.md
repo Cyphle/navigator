@@ -1,7 +1,7 @@
 # Functional specs
 
 > Index of the functional specs, one per theme: vision, definitions, behaviors. Read it to find a
-> theme's spec. High level for now: each theme is detailed when the skill `theme` runs on it.
+> theme's spec. High level for now: each theme is detailed by a discovery (skill `discovery`).
 
 > **Navigate through your life.** The application that helps you organize and run happily with your
 > life and your family's.
