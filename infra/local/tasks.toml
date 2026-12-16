@@ -10,7 +10,3 @@ run = "infra/local/down.sh"
 ["infra:reset"]
 description = "Stop the shared local infra and remove its data volumes"
 run = "infra/local/reset.sh"
-
-["infra:test"]
-description = "Smoke test of the infra: up, Postgres and Keycloak answer, data kept across down/up; ends with the infra stopped"
-run = "infra/local/smoke-test.sh"

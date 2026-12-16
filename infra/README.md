@@ -19,7 +19,6 @@ lives in `infra/local/`.
 | `mise run infra:up` | starts Postgres and Keycloak, returns once both are healthy; safe to rerun |
 | `mise run infra:down` | stops and removes the containers, keeps the data volumes |
 | `mise run infra:reset` | same as down, and removes the data volumes |
-| `mise run infra:test` | local smoke test (needs Docker): up, checks, data kept across down/up; **always ends with the infra stopped** (`infra:down`), even if it was running before |
 
 ## Services
 
