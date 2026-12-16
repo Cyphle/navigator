@@ -20,6 +20,9 @@ process.
 | review, never the author | `code-reviewer` | implementation |
 | fixing, never the reviewer | `fixer` | implementation |
 
+- Every task starts by syncing with the remote: `git fetch --prune`, then compare the current
+  branch with its upstream and with `origin/main`. Any divergence (behind, unpushed commits,
+  upstream gone) is reported to the human before working.
 - An agent never merges and never moves a ticket to Done.
 - Each change to the harness (`.claude/`, `CLAUDE.md`) gets its own commit, separate
   from code and from other harness changes.

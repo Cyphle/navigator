@@ -5,5 +5,18 @@
       "Bash(git merge:*)",
       "mcp__linear-server__merge_diff"
     ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/sync-check.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
   }
 }
