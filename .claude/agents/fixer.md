@@ -1,6 +1,6 @@
 ---
 name: fixer
-description: Fixes a Navigator ticket branch from review feedback or from tests broken by the pre-push hook. Is never the reviewer. Launched by the main agent.
+description: Fixes a Navigator ticket branch from review feedback or from broken tests. Is never the reviewer. Launched by the main agent.
 tools: Read, Write, Edit, Grep, Glob, Bash, mcp__linear-server__get_issue
 model: sonnet
 ---

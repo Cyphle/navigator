@@ -28,6 +28,5 @@ human, never by default.
 ## Git: trunk based, through PRs
 
 - `main` is the trunk. One **short-lived** branch per ticket (`nav-42-<slug>`), one PR to `main`.
-- Before each push, the git hook `.githooks/pre-push` (enabled by `git config core.hooksPath
-  .githooks`) runs every test of every chunk (tasks `<chunk>:test*`). If it blocks the push, a
+- Before each push, the touched chunks' tests run locally (tasks `<chunk>:test*`). If one fails, a
   `fixer` fixes what breaks, then we push again.

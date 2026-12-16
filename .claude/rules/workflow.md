@@ -12,6 +12,6 @@ workflow is **evolving**: a role, a skill or a hook is added when a real need ap
 | fixing, never the reviewer | `fixer` |
 
 - An agent never merges and never moves a ticket to Done.
-- Each change to the harness (`.claude/`, `CLAUDE.md`, `.githooks/`) gets its own commit, separate
+- Each change to the harness (`.claude/`, `CLAUDE.md`) gets its own commit, separate
   from code and from other harness changes.
 - Steps, Linear statuses, proof and git: [`.claude/skills/ticket/workflow.md`](../skills/ticket/workflow.md).

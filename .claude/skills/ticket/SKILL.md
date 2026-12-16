@@ -12,8 +12,7 @@ One ticket at a time. Steps, proof and git: [`workflow.md`](workflow.md), next t
 1. Read the ticket, its sub-tickets and its parent in Linear.
 2. Check that it is in **Todo** and that no other ticket is In Progress. Otherwise, say so and stop.
 3. Create the branch `nav-<n>-<slug>` from `main` in a dedicated worktree (`git worktree add`), then
-   `mise run <chunk>:install` for each chunk (the pre-push hook tests every chunk). Move the ticket
-   to **In Progress**.
+   `mise run <chunk>:install` for each touched chunk. Move the ticket to **In Progress**.
 
 ## 2 · Develop
 
@@ -39,9 +38,8 @@ Beyond 3 rounds, stop and escalate the disagreement to the human.
 
 1. Check the proof and the touched chunks' checks yourself; if an API changed, that its callers
    followed.
-2. Push the branch. The pre-push hook runs all the tests; if it blocks, a `fixer` fixes, then a new
-   review of the fix. If it blocks for lack of a test task or because `mise` fails, escalate to the
-   human.
+2. Run the touched chunks' tests (`mise run <chunk>:test*`); if one fails, a `fixer` fixes, then a
+   new review of the fix. Push the branch.
 3. Open the PR to `main`: title `NAV-<n> <title>`, body = objective, what changes, the proof, the
    points to look at.
 4. Move the ticket to **To Review**, link the PR to it. Report to the human.

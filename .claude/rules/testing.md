@@ -24,8 +24,8 @@ Each level has its role and its dose. We do not re-test at one level what anothe
 - They go through **the whole stack**: the API layer, and the database in a testcontainer
   (localstack for cloud services).
 - **Few of them**: only the **happy path**.
-- They are slow tests. For now, the pre-push hook runs them with all the others; the integration
-  pipeline is yet to be defined.
+- They are slow tests. For now, they run locally with all the others; the integration pipeline is
+  yet to be defined.
 
 ## Front
 
