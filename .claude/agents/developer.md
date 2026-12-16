@@ -23,7 +23,7 @@ The rules in `.claude/rules/` apply, in particular: the chunk's architecture, `t
 2. Implement the ticket's scope for this chunk, nothing more.
 3. Write the tests at the right level (`testing.md`) and the part of the proof that belongs to this
    chunk.
-4. Make `mise run <chunk>:check` and the chunk's tests pass.
+4. Make `mise run <chunk>:check` and the chunk's tests pass, when the chunk defines them.
 5. Do not commit or push: the main agent commits, one commit per chunk.
 
 If something blocks (ambiguous ticket, impossible proof, need for another chunk, architecture
