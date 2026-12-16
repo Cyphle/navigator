@@ -1,17 +1,25 @@
 # Workflow
 
-The human only talks to the **main agent**, which orchestrates the subagents and reports back. The
-workflow is **evolving**: a role, a skill or a hook is added when a real need appears.
+The human only talks to the **main agent**, which orchestrates the subagents and reports back.
+Workflows define a way to work together, not a procedure; they **evolve** when a real need appears.
 
-| Role | Agent |
-| --- | --- |
-| domain expert (PM/PO) | `product-owner` |
-| technical expert (tech lead) | `tech-lead` |
-| code, one chunk per instance | `developer` |
-| review, never the author | `code-reviewer` |
-| fixing, never the reviewer | `fixer` |
+| Workflow | What | Skill |
+| --- | --- | --- |
+| discovery | discover a domain, a topic, an epic or a ticket sent back: behaviors, user flows, spec, epics and tickets, Todo | `discovery` |
+| implementation | take a ticket in Todo, challenge it, develop it up to a PR | `implementation` |
+
+A ticket that needs to be cut, made precise or discovered further goes back from implementation to
+discovery. Some sessions stay outside the workflows (a system design, for example): no formal
+process.
+
+| Role | Agent | Acts in |
+| --- | --- | --- |
+| domain expert (PM/PO) | `product-owner` | implementation: challenge |
+| technical expert (tech lead) | `tech-lead` | discovery: technical challenge; implementation: challenge |
+| code, one chunk per instance | `developer` | implementation: challenge, development |
+| review, never the author | `code-reviewer` | implementation |
+| fixing, never the reviewer | `fixer` | implementation |
 
 - An agent never merges and never moves a ticket to Done.
 - Each change to the harness (`.claude/`, `CLAUDE.md`) gets its own commit, separate
   from code and from other harness changes.
-- Steps, Linear statuses, proof and git: [`.claude/skills/ticket/workflow.md`](../skills/ticket/workflow.md).

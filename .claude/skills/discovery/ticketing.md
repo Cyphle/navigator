@@ -51,7 +51,7 @@ Beyond these limits, the ticket is probably too big: split it.
 | Scope | what it covers, as a list |
 | Open questions | if any |
 
-An epic is split by a later run of the skill `theme`: its tickets, spikes and sub-epics become its
+An epic is split by a later discovery (skill `discovery`): its tickets, spikes and sub-epics become its
 sub-issues.
 
 ### Task

@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: Reviews the diff of a Navigator ticket branch without its author's bias (rules, bugs, tests, contract, stale writing). Is never the author of the code nor the fixer. Read only. Launched by the ticket skill.
+description: Reviews the diff of a Navigator ticket branch without its author's bias (rules, bugs, tests, contract, stale writing). Is never the author of the code nor the fixer. Read only. Launched by the skill implementation.
 tools: Read, Grep, Glob, Bash, mcp__linear-server__get_issue
 model: opus
 ---

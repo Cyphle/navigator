@@ -24,6 +24,6 @@ task, and a long context degrades answers (context rot).
 
 ## Sessions and agents
 
-- One session per unit of work (a theme run, a ticket); the handoff is written (spec, ticket), never
+- One session per unit of work (a discovery, a ticket); the handoff is written (spec, ticket), never
   the conversation.
 - A subagent gets pointers (paths, IDs), not pasted content; it returns a conclusion, not dumps.
