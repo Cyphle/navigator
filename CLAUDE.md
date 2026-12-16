@@ -34,4 +34,5 @@ example).
 - **Workflow**: a topic → skill `framing`; a theme, an epic or a framed topic → tickets with `theme`;
   one ticket → `ticket`.
   Roles and prohibitions: `.claude/rules/workflow.md`.
+- **Docs**: [`docs/README.md`](docs/README.md), the index of the docs.
 - **Detailed rules**: `.claude/rules/`.
