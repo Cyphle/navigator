@@ -4,17 +4,12 @@ use actix_web::http::StatusCode;
 use actix_web::{HttpRequest, HttpResponse, web};
 use futures_util::StreamExt;
 
+use super::forward_failure_view::failure_view;
+use crate::boundedcontexts::forwarding::config::ForwardConfig;
 use crate::boundedcontexts::forwarding::infra::navigator::AwcNavigator;
 use crate::boundedcontexts::forwarding::usecases::forward_request_use_case::{
     ClientRequest, forward_request,
 };
-
-/// What the endpoint needs: navigator's base URL and the limit on the request body, as sent on
-/// the wire.
-pub(crate) struct ForwardConfig {
-    pub(crate) base_url: String,
-    pub(crate) body_limit_bytes: usize,
-}
 
 pub(crate) async fn forward(
     request: HttpRequest,
@@ -59,9 +54,9 @@ pub(crate) async fn forward(
             }
             response.streaming(answer.body)
         }
-        Err(failure) => HttpResponse::build(
-            StatusCode::from_u16(failure.status()).unwrap_or(StatusCode::BAD_GATEWAY),
-        )
-        .body(failure.message()),
+        Err(failure) => {
+            let (status, message) = failure_view(&failure);
+            HttpResponse::build(status).body(message)
+        }
     }
 }

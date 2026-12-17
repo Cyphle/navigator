@@ -6,7 +6,7 @@ use crate::boundedcontexts::forwarding::domain::forward_failure::ForwardFailure;
 use crate::boundedcontexts::forwarding::domain::header_filter::{
     forwards_to_client, forwards_to_navigator,
 };
-use crate::boundedcontexts::forwarding::domain::navigator_port::{
+use crate::boundedcontexts::forwarding::domain::navigator::{
     Headers, NavigatorAnswer, NavigatorPort, NavigatorRequest,
 };
 use crate::boundedcontexts::forwarding::domain::navigator_url::navigator_url;
@@ -55,7 +55,7 @@ mod tests {
     use futures_core::Stream;
 
     use super::*;
-    use crate::boundedcontexts::forwarding::domain::navigator_port::NavigatorError;
+    use crate::boundedcontexts::forwarding::domain::navigator::NavigatorError;
 
     struct FakeNavigator {
         outcome: RefCell<Option<Result<NavigatorAnswer, NavigatorError>>>,
@@ -141,29 +141,5 @@ mod tests {
         );
         assert_eq!(answer.status, 201);
         assert_eq!(answer.headers, vec![header("Content-Encoding", "gzip")]);
-    }
-
-    #[actix_web::test]
-    async fn an_unreachable_navigator_is_a_bad_gateway() {
-        let navigator = FakeNavigator::answering(Err(NavigatorError::Unreachable));
-
-        let failure = forward_request(&navigator, "http://navigator", client_request())
-            .await
-            .err()
-            .expect("a failure");
-
-        assert_eq!(failure, ForwardFailure::BadGateway);
-    }
-
-    #[actix_web::test]
-    async fn a_navigator_timeout_is_a_gateway_timeout() {
-        let navigator = FakeNavigator::answering(Err(NavigatorError::Timeout));
-
-        let failure = forward_request(&navigator, "http://navigator", client_request())
-            .await
-            .err()
-            .expect("a failure");
-
-        assert_eq!(failure, ForwardFailure::GatewayTimeout);
     }
 }

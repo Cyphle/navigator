@@ -4,19 +4,30 @@
 use std::io;
 use std::time::Duration;
 
-use awc::Client;
 use awc::error::{ConnectError, SendRequestError};
 use awc::http::Method;
 use awc::http::header::{HeaderName, HeaderValue};
+use awc::{Client, Connector};
 use futures_core::Stream;
 
-use crate::boundedcontexts::forwarding::domain::navigator_port::{
+use crate::boundedcontexts::forwarding::domain::navigator::{
     NavigatorAnswer, NavigatorError, NavigatorPort, NavigatorRequest,
 };
 
 pub(crate) struct AwcNavigator {
-    pub(crate) client: Client,
-    pub(crate) timeout: Duration,
+    client: Client,
+    timeout: Duration,
+}
+
+impl AwcNavigator {
+    /// `timeout` bounds the connection and the wait for navigator's response headers.
+    pub(crate) fn new(timeout: Duration) -> Self {
+        let connector = Connector::new().timeout(timeout);
+        Self {
+            client: Client::builder().connector(connector).finish(),
+            timeout,
+        }
+    }
 }
 
 impl NavigatorPort for AwcNavigator {

@@ -1,28 +1,11 @@
-//! What the client gets when navigator gives no answer.
+//! Why the client gets no answer from navigator.
 
-use super::navigator_port::NavigatorError;
+use super::navigator::NavigatorError;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum ForwardFailure {
     BadGateway,
     GatewayTimeout,
-}
-
-impl ForwardFailure {
-    pub(crate) fn status(&self) -> u16 {
-        match self {
-            Self::BadGateway => 502,
-            Self::GatewayTimeout => 504,
-        }
-    }
-
-    /// Generic on purpose: nothing about navigator leaks.
-    pub(crate) fn message(&self) -> &'static str {
-        match self {
-            Self::BadGateway => "Bad Gateway",
-            Self::GatewayTimeout => "Gateway Timeout",
-        }
-    }
 }
 
 impl From<NavigatorError> for ForwardFailure {
@@ -39,17 +22,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn unreachable_navigator_is_a_502_and_a_timeout_a_504() {
-        let bad_gateway = ForwardFailure::from(NavigatorError::Unreachable);
-        let timeout = ForwardFailure::from(NavigatorError::Timeout);
-
+    fn an_unreachable_navigator_is_a_bad_gateway_and_a_timeout_a_gateway_timeout() {
         assert_eq!(
-            (bad_gateway.status(), bad_gateway.message()),
-            (502, "Bad Gateway")
+            ForwardFailure::from(NavigatorError::Unreachable),
+            ForwardFailure::BadGateway
         );
         assert_eq!(
-            (timeout.status(), timeout.message()),
-            (504, "Gateway Timeout")
+            ForwardFailure::from(NavigatorError::Timeout),
+            ForwardFailure::GatewayTimeout
         );
     }
 }
