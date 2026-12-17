@@ -7,9 +7,9 @@ const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: "/", com
 
 export const routeTree = rootRoute.addChildren([indexRoute]);
 
-export function createAppRouter(history?: Parameters<typeof createRouter>[0]["history"]) {
+export const createAppRouter = (history?: Parameters<typeof createRouter>[0]["history"]) => {
   return createRouter({ routeTree, history });
-}
+};
 
 declare module "@tanstack/react-router" {
   interface Register {

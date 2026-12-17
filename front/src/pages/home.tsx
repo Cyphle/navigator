@@ -1,6 +1,6 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-export function HomePage() {
+export const HomePage = () => {
   return (
     <main className="flex min-h-screen items-center justify-center p-6">
       <Card className="w-full max-w-md">
@@ -12,4 +12,4 @@ export function HomePage() {
       </Card>
     </main>
   );
-}
+};
