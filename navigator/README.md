@@ -15,7 +15,7 @@ From the repo root (or any folder inside it).
 | Task | What |
 | --- | --- |
 | `mise run navigator:install` | install the pinned toolchain |
-| `mise run navigator:check` | `cargo fmt --check` and `cargo clippy -D warnings` |
+| `mise run navigator:check` | `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` |
 | `mise run navigator:test` | `cargo test` |
 | `mise run navigator:run` | start the server with profile `local` on `127.0.0.1:8081` |
 
@@ -24,3 +24,4 @@ From the repo root (or any folder inside it).
 - Profile: env var `APP_PROFILE`. Unset = prod: only `config/config.yml` is read.
 - `APP_PROFILE=local`: `config/config-local.yml` on top of `config.yml` (binds `127.0.0.1`).
 - `config/config.yml` is minimal: the prod values come with the deployment.
+- The binary reads `config/` from the working directory: it starts from `navigator/` (the `run` task does it). A runtime config path comes with the deployment.
