@@ -16,7 +16,8 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       // The front only talks to /api; the gateway receives the path without the prefix.
       proxy: {
-        "/api": {
+        // A key starting with ^ is a RegExp: only /api, /api/... and /api?... are proxied.
+        "^/api(/|\\?|$)": {
           target: gateway,
           changeOrigin: true,
           rewrite: stripApiPrefix,
