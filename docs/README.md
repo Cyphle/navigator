@@ -9,3 +9,4 @@
 | [../infra/](../infra/README.md) | local infrastructure (Postgres, Keycloak): prerequisites, ports, credentials, URLs | starting the local infra |
 | [../navigator/](../navigator/README.md) | navigator chunk (application core): port, profiles, tasks | running or coding navigator |
 | [../gateway/](../gateway/README.md) | gateway chunk (public entry point): port, profiles, config keys, tasks | running or coding the gateway |
+| [../front/](../front/README.md) | front chunk (web front): stack, port, dev proxy, tasks | running or coding the front |
