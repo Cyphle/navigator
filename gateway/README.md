@@ -3,8 +3,16 @@
 > The gateway chunk: read it to run or configure the gateway.
 
 The only public entry point of Navigator: it reaches navigator only (see ADR-2 and ADR-3 in
-`docs/adr/`). Rust (actix-web). This chunk is the skeleton: configuration and tasks; the forwarding
-comes next.
+`docs/adr/`). Rust (actix-web). It forwards every request to navigator
+unchanged (method, path, query, body; status and body of the answer), with `awc`.
+
+## Forwarding
+
+- Target URL = `navigator.url` + path + query, never built from `Host`.
+- To navigator, dropped: hop-by-hop headers (plus `Host`, `Content-Length`, set by the client),
+  `Cookie`, `Authorization`, `X-Forwarded-*`.
+- To the client, dropped: hop-by-hop headers (same set) and `Set-Cookie`.
+- Navigator unreachable: 502; timeout: 504; generic body.
 
 ## Run
 
@@ -36,4 +44,4 @@ comes next.
 | `navigator.url` | base URL of navigator |
 | `navigator.upstream_timeout_seconds` | timeout of a call to navigator |
 
-The body limit and the timeout are loaded but not used yet.
+The body limit applies to request bodies; the timeout to the call to navigator.

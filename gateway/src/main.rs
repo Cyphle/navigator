@@ -1,6 +1,10 @@
+mod boundedcontexts;
 mod config;
 
-use actix_web::{App, HttpServer};
+use std::time::Duration;
+
+use actix_web::{App, HttpServer, web};
+use boundedcontexts::forwarding::infra::http::{Navigator, forward};
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
@@ -11,8 +15,19 @@ async fn main() -> std::io::Result<()> {
         "gateway listening on {}:{}",
         config.server.host, config.server.port
     );
-    HttpServer::new(App::new)
-        .bind((config.server.host.as_str(), config.server.port))?
-        .run()
-        .await
+    let navigator = web::Data::new(Navigator {
+        base_url: config.navigator.url.clone(),
+        timeout: Duration::from_secs(config.navigator.upstream_timeout_seconds),
+    });
+    let body_limit_bytes = config.server.body_limit_bytes;
+    HttpServer::new(move || {
+        App::new()
+            .app_data(navigator.clone())
+            .app_data(web::Data::new(awc::Client::default()))
+            .app_data(web::PayloadConfig::new(body_limit_bytes))
+            .default_service(web::to(forward))
+    })
+    .bind((config.server.host.as_str(), config.server.port))?
+    .run()
+    .await
 }
