@@ -3,23 +3,23 @@
 
 use std::path::Path;
 
-use config::{Config, ConfigError, File};
+use config::{Config as ConfigSource, ConfigError, File};
 use serde::Deserialize;
 
 const PROFILE_ENV_VAR: &str = "APP_PROFILE";
 
 #[derive(Debug, Deserialize)]
-pub(crate) struct Settings {
-    pub(crate) server: ServerSettings,
+pub(crate) struct Config {
+    pub(crate) server: ServerConfig,
     #[cfg_attr(
         not(test),
         expect(dead_code, reason = "read by the forwarding, not built yet")
     )]
-    pub(crate) navigator: NavigatorSettings,
+    pub(crate) navigator: NavigatorConfig,
 }
 
 #[derive(Debug, Deserialize)]
-pub(crate) struct ServerSettings {
+pub(crate) struct ServerConfig {
     pub(crate) host: String,
     pub(crate) port: u16,
     #[cfg_attr(
@@ -30,7 +30,7 @@ pub(crate) struct ServerSettings {
 }
 
 #[derive(Debug, Deserialize)]
-pub(crate) struct NavigatorSettings {
+pub(crate) struct NavigatorConfig {
     #[cfg_attr(
         not(test),
         expect(dead_code, reason = "read by the forwarding, not built yet")
@@ -45,7 +45,7 @@ pub(crate) struct NavigatorSettings {
 
 /// Reads `config/` of the working directory, with the profile named by `APP_PROFILE`
 /// (prod if unset or empty).
-pub(crate) fn load_from_env() -> Result<Settings, ConfigError> {
+pub(crate) fn load_from_env() -> Result<Config, ConfigError> {
     let profile = std::env::var(PROFILE_ENV_VAR)
         .ok()
         .filter(|profile| !profile.is_empty());
@@ -53,8 +53,8 @@ pub(crate) fn load_from_env() -> Result<Settings, ConfigError> {
 }
 
 /// Loads `config.yml` from `config_dir`, then the `profile` overrides if there is a profile.
-fn load(config_dir: &Path, profile: Option<&str>) -> Result<Settings, ConfigError> {
-    let mut builder = Config::builder().add_source(File::from(config_dir.join("config.yml")));
+fn load(config_dir: &Path, profile: Option<&str>) -> Result<Config, ConfigError> {
+    let mut builder = ConfigSource::builder().add_source(File::from(config_dir.join("config.yml")));
     if let Some(profile) = profile {
         builder = builder.add_source(File::from(config_dir.join(format!("config-{profile}.yml"))));
     }
@@ -69,13 +69,13 @@ mod tests {
     fn load_applies_the_local_profile_on_top_of_the_default_config() {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("config");
 
-        let settings = load(&dir, Some("local")).expect("local profile loads");
+        let config = load(&dir, Some("local")).expect("local profile loads");
 
-        assert_eq!(settings.server.host, "127.0.0.1");
-        assert_eq!(settings.server.port, 8080);
-        assert_eq!(settings.server.body_limit_bytes, 1_048_576);
-        assert_eq!(settings.navigator.url, "http://127.0.0.1:8081");
-        assert_eq!(settings.navigator.upstream_timeout_seconds, 30);
+        assert_eq!(config.server.host, "127.0.0.1");
+        assert_eq!(config.server.port, 8080);
+        assert_eq!(config.server.body_limit_bytes, 1_048_576);
+        assert_eq!(config.navigator.url, "http://127.0.0.1:8081");
+        assert_eq!(config.navigator.upstream_timeout_seconds, 30);
         let prod_alone = load(&dir, None).expect_err("prod alone must fail without navigator.url");
         assert!(
             prod_alone.to_string().contains("url"),
