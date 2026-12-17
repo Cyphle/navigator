@@ -1,6 +1,10 @@
 mod config;
+mod forwarding;
 
-use actix_web::{App, HttpServer};
+use std::time::Duration;
+
+use actix_web::{App, HttpServer, web};
+use forwarding::{Forwarder, forward};
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
@@ -11,8 +15,19 @@ async fn main() -> std::io::Result<()> {
         "gateway listening on {}:{}",
         config.server.host, config.server.port
     );
-    HttpServer::new(App::new)
-        .bind((config.server.host.as_str(), config.server.port))?
-        .run()
-        .await
+    let base_url = config.navigator.url.clone();
+    let body_limit_bytes = config.server.body_limit_bytes;
+    let timeout = Duration::from_secs(config.navigator.upstream_timeout_seconds);
+    HttpServer::new(move || {
+        App::new()
+            .app_data(web::Data::new(Forwarder::new(
+                base_url.clone(),
+                body_limit_bytes,
+                timeout,
+            )))
+            .default_service(web::to(forward))
+    })
+    .bind((config.server.host.as_str(), config.server.port))?
+    .run()
+    .await
 }

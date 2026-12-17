@@ -11,10 +11,6 @@ const PROFILE_ENV_VAR: &str = "APP_PROFILE";
 #[derive(Debug, Deserialize)]
 pub(crate) struct Config {
     pub(crate) server: ServerConfig,
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "read by the forwarding, not built yet")
-    )]
     pub(crate) navigator: NavigatorConfig,
 }
 
@@ -22,24 +18,12 @@ pub(crate) struct Config {
 pub(crate) struct ServerConfig {
     pub(crate) host: String,
     pub(crate) port: u16,
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "read by the forwarding, not built yet")
-    )]
     pub(crate) body_limit_bytes: usize,
 }
 
 #[derive(Debug, Deserialize)]
 pub(crate) struct NavigatorConfig {
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "read by the forwarding, not built yet")
-    )]
     pub(crate) url: String,
-    #[cfg_attr(
-        not(test),
-        expect(dead_code, reason = "read by the forwarding, not built yet")
-    )]
     pub(crate) upstream_timeout_seconds: u64,
 }
 

@@ -3,8 +3,22 @@
 > The gateway chunk: read it to run or configure the gateway.
 
 The only public entry point of Navigator: it reaches navigator only (see ADR-2 and ADR-3 in
-`docs/adr/`). Rust (actix-web). This chunk is the skeleton: configuration and tasks; the forwarding
-comes next.
+`docs/adr/`). Rust (actix-web). It forwards every request to navigator
+unchanged (method, path, query, body; status and body of the answer), with `awc`.
+
+## Forwarding
+
+- Target URL = `navigator.url` + path + query, never built from `Host`.
+- To navigator, dropped: hop-by-hop headers (plus `Host` and `Content-Length`, set by the
+  gateway's HTTP client, and `Expect`, since the body is buffered), any header named in the
+  request's `Connection` value, `Cookie`, `Authorization`, `Forwarded`, `X-Forwarded-*`.
+- Redirects: navigator's 3xx are passed through to the client, never followed.
+- To the client, dropped: hop-by-hop headers (same set) and `Set-Cookie`.
+- Bodies cross as raw bytes, never encoded or decoded (`Content-Encoding` included); the gateway
+  adds no `Accept-Encoding`.
+- Navigator unreachable: 502; timeout: 504; generic body. The timeout covers connecting and the
+  wait for navigator's response headers; once they arrive, the streamed body is not bounded.
+- Answers are streamed, so they are sent chunked: navigator's `Content-Length` is not re-emitted.
 
 ## Run
 
@@ -36,4 +50,5 @@ comes next.
 | `navigator.url` | base URL of navigator |
 | `navigator.upstream_timeout_seconds` | timeout of a call to navigator |
 
-The body limit and the timeout are loaded but not used yet.
+The body limit applies to request bodies, as sent on the wire (413 above it). The timeout applies
+to connecting to navigator and to its response headers, not to the streamed body.
