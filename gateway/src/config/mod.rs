@@ -53,7 +53,7 @@ pub(crate) fn load_from_env() -> Result<Settings, ConfigError> {
 }
 
 /// Loads `config.yml` from `config_dir`, then the `profile` overrides if there is a profile.
-pub(crate) fn load(config_dir: &Path, profile: Option<&str>) -> Result<Settings, ConfigError> {
+fn load(config_dir: &Path, profile: Option<&str>) -> Result<Settings, ConfigError> {
     let mut builder = Config::builder().add_source(File::from(config_dir.join("config.yml")));
     if let Some(profile) = profile {
         builder = builder.add_source(File::from(config_dir.join(format!("config-{profile}.yml"))));
@@ -76,9 +76,10 @@ mod tests {
         assert_eq!(settings.server.body_limit_bytes, 1_048_576);
         assert_eq!(settings.navigator.url, "http://127.0.0.1:8081");
         assert_eq!(settings.navigator.upstream_timeout_seconds, 30);
+        let prod_alone = load(&dir, None).expect_err("prod alone must fail without navigator.url");
         assert!(
-            load(&dir, None).is_err(),
-            "prod alone must fail without navigator.url"
+            prod_alone.to_string().contains("url"),
+            "unexpected error: {prod_alone}"
         );
     }
 }

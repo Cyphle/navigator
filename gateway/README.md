@@ -1,5 +1,7 @@
 # gateway
 
+> The gateway chunk: read it to run or configure the gateway.
+
 The only public entry point of Navigator: it reaches navigator only (see ADR-2 and ADR-3 in
 `docs/adr/`). Rust (actix-web). This chunk is the skeleton: configuration and tasks; the forwarding
 comes next.
@@ -21,9 +23,9 @@ comes next.
 
 - The binary reads `config/` from the working directory: it starts from `gateway/` (the `run` task
   does it).
-- `config/config.yml`: prod profile, read when `APP_PROFILE` is unset. Minimal: the prod values
-  (navigator URL, bind address) come with the deployment, so prod does not start without
-  `navigator.url`. How prod gets `navigator.url` is decided with the deployment.
+- `config/config.yml`: prod profile, read when `APP_PROFILE` is unset. It has no
+  `navigator.url`, so prod does not start without it; how prod gets it is decided with the
+  deployment.
 - `config/config-<profile>.yml`: read on top of `config.yml` when `APP_PROFILE=<profile>`.
   `config-local.yml` binds `127.0.0.1` and targets navigator at `http://127.0.0.1:8081`.
 
