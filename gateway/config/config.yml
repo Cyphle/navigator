@@ -1,0 +1,8 @@
+# Prod profile (no APP_PROFILE). navigator.url comes with the deployment: prod does not start
+# without it.
+server:
+  host: 0.0.0.0
+  port: 8080
+  body_limit_bytes: 1048576
+navigator:
+  upstream_timeout_seconds: 30
