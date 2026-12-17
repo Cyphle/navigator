@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# SessionStart hook: fetch the remote, fast-forward local main to origin/main, and report how the
+# SessionStart hook: fetch the remote, fast-forward local main to origin/main (git pull --ff-only
+# origin main, run where main is checked out), and report how the
 # current branch stands against its upstream and origin/main. Prints a JSON message for the human
 # and the agent.
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
@@ -9,14 +10,29 @@ if ! git fetch --prune --quiet 2>/dev/null; then
 else
   branch=$(git rev-parse --abbrev-ref HEAD)
   lines=("Sync check on branch '$branch':")
-  # Local main follows origin/main: fast-forward only, never a merge commit.
-  if [ "$(git rev-parse main)" = "$(git rev-parse origin/main)" ]; then
+  # Local main follows origin/main: fast-forward only (never a merge commit, never lost work).
+  before=$(git rev-parse --verify --quiet refs/heads/main)
+  target=$(git rev-parse --verify --quiet refs/remotes/origin/main)
+  if [ -z "$target" ]; then
+    lines+=("- origin/main not found: report it to the human")
+  elif [ "$before" = "$target" ]; then
     lines+=("- local main is in sync with origin/main")
-  elif { [ "$branch" = main ] && git pull --ff-only --quiet 2>/dev/null; } \
-    || { [ "$branch" != main ] && git fetch --quiet origin main:main 2>/dev/null; }; then
-    lines+=("- local main fast-forwarded to origin/main")
+  elif [ -n "$before" ] && ! git merge-base --is-ancestor "$before" "$target"; then
+    if git merge-base --is-ancestor "$target" "$before"; then why="main is ahead of origin/main, unpushed commits"; else why="main has diverged from origin/main"; fi
+    lines+=("- local main could NOT be fast-forwarded to origin/main ($why): report it to the human")
   else
-    lines+=("- local main could NOT be fast-forwarded to origin/main (diverged, local changes, or checked out in another worktree): report it to the human")
+    # main is behind (or missing): update it where it is checked out, else through a fetch.
+    wt=$(git worktree list --porcelain | awk '/^worktree /{p=substr($0,10)} $0=="branch refs/heads/main"{print p; exit}')
+    if [ -n "$wt" ]; then
+      git -C "$wt" pull --ff-only --no-rebase --quiet origin main >/dev/null 2>&1
+    else
+      git fetch --quiet origin main:main >/dev/null 2>&1
+    fi
+    if [ "$(git rev-parse --verify --quiet refs/heads/main)" = "$target" ]; then
+      lines+=("- local main fast-forwarded to origin/main")
+    else
+      lines+=("- local main could NOT be fast-forwarded to origin/main (local changes in the way, or pull failed): report it to the human")
+    fi
   fi
   upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null)
   if [ -n "$upstream" ] && git rev-parse --verify --quiet "$upstream" >/dev/null; then
