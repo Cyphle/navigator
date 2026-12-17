@@ -1,12 +1,17 @@
 import { createMemoryHistory } from "@tanstack/react-router";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { App } from "@/app";
 import { createAppRouter } from "@/router";
 
 describe("App", () => {
-  it("renders the placeholder page at /", async () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("renders the home page at /", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockReturnValue(new Promise(() => {})));
     const router = createAppRouter(createMemoryHistory({ initialEntries: ["/"] }));
     render(<App router={router} />);
     expect(
