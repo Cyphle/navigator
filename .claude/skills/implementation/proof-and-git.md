@@ -19,6 +19,7 @@ human, never by default.
 
 ## Git: trunk based, through PRs
 
-- `main` is the trunk. One **short-lived** branch per ticket (`nav-42-<slug>`), one PR to `main`.
+- `main` is the trunk. One **short-lived** branch per task, or per ticket without tasks
+  (`nav-42-<slug>`), one PR to `main`.
 - Before each push, the touched chunks' tests run locally (tasks `<chunk>:test*`, when the chunk has
   some). If one fails, a `fixer` fixes what breaks, then we push again.
