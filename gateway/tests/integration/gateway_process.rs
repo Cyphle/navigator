@@ -3,7 +3,7 @@
 
 use std::net::{TcpListener, TcpStream};
 use std::path::PathBuf;
-use std::process::{Child, Command};
+use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 use std::{fs, thread};
 
@@ -35,9 +35,10 @@ impl GatewayProcess {
         let child = Command::new(env!("CARGO_BIN_EXE_gateway"))
             .current_dir(&working_dir)
             .env_remove("APP_PROFILE")
+            .stdout(Stdio::null())
             .spawn()
             .expect("gateway starts");
-        let gateway = Self {
+        let mut gateway = Self {
             child,
             port,
             working_dir,
@@ -50,11 +51,23 @@ impl GatewayProcess {
         format!("http://127.0.0.1:{}", self.port)
     }
 
-    fn wait_until_listening(&self) {
+    fn wait_until_listening(&mut self) {
         let deadline = Instant::now() + Duration::from_secs(10);
-        while TcpStream::connect(("127.0.0.1", self.port)).is_err() {
+        loop {
+            self.assert_still_running();
+            if TcpStream::connect(("127.0.0.1", self.port)).is_ok() {
+                // The port may belong to another process if the gateway died meanwhile.
+                self.assert_still_running();
+                return;
+            }
             assert!(Instant::now() < deadline, "gateway did not start in time");
             thread::sleep(Duration::from_millis(50));
+        }
+    }
+
+    fn assert_still_running(&mut self) {
+        if let Some(status) = self.child.try_wait().expect("gateway status is readable") {
+            panic!("gateway exited at startup: {status}");
         }
     }
 }
