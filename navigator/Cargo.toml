@@ -1,0 +1,10 @@
+[package]
+name = "navigator"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+actix-web = "4"
+anyhow = "1"
+config = { version = "0.15", default-features = false, features = ["yaml"] }
+serde = { version = "1", features = ["derive"] }
