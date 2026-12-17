@@ -1,4 +1,5 @@
-/** Strips the `/api` prefix: `/api` → `/`, `/api/x` → `/x`. Other paths are left untouched. */
+/** Strips the `/api` prefix: `/api` → `/`, `/api/x` → `/x`, `/api?a=1` → `/?a=1`. Other paths are left untouched. */
 export function stripApiPrefix(path: string): string {
-  return path.replace(/^\/api(?=\/|\?|$)/, "") || "/";
+  const stripped = path.replace(/^\/api(?=\/|\?|$)/, "");
+  return stripped === "" || stripped.startsWith("?") ? `/${stripped}` : stripped;
 }
