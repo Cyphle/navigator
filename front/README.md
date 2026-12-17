@@ -18,7 +18,7 @@ Run from anywhere in the repo.
 | Task            | What                                   |
 | --------------- | -------------------------------------- |
 | `front:install` | install dependencies (frozen lockfile) |
-| `front:run`     | dev server on http://localhost:5173    |
+| `front:run`     | dev server on http://127.0.0.1:5173    |
 | `front:check`   | `tsc --noEmit`, ESLint, Prettier check |
 | `front:test`    | Vitest (jsdom, Testing Library)        |
 
@@ -38,3 +38,4 @@ The front only calls `/api/...`. In dev, Vite proxies `/api` to the gateway and 
 - `@/` is the alias of `src/`. shadcn components go to `src/components/ui/` (`components.json`);
   they are excluded from ESLint.
 - TypeScript is pinned to 6.x: typescript-eslint does not support TypeScript 7 yet.
+- pnpm is pinned to 11.x through the mise `npm:` backend: pnpm 12 via aqua fails its sigstore check in this environment.
