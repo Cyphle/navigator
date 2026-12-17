@@ -1,3 +1,3 @@
-mod settings;
+mod load;
 
-pub(crate) use settings::load_from_env;
+pub(crate) use load::load_from_env;

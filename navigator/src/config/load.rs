@@ -1,31 +1,31 @@
 use std::path::Path;
 
 use anyhow::Result;
-use config::{Config, File};
+use config::{Config as ConfigSource, File};
 use serde::Deserialize;
 
 const PROFILE_ENV: &str = "APP_PROFILE";
 
 #[derive(Debug, Deserialize)]
-pub(crate) struct Settings {
-    pub(crate) server: ServerSettings,
+pub(crate) struct Config {
+    pub(crate) server: ServerConfig,
 }
 
 #[derive(Debug, Deserialize)]
-pub(crate) struct ServerSettings {
+pub(crate) struct ServerConfig {
     pub(crate) host: String,
     pub(crate) port: u16,
 }
 
 /// Reads `config/` of the working directory, with the profile named by `APP_PROFILE` (prod if unset).
-pub(crate) fn load_from_env() -> Result<Settings> {
+pub(crate) fn load_from_env() -> Result<Config> {
     let profile = std::env::var(PROFILE_ENV).ok().filter(|p| !p.is_empty());
     load(Path::new("config"), profile.as_deref())
 }
 
 /// `config.yml`, then `config-<profile>.yml` on top of it when a profile is given.
-fn load(dir: &Path, profile: Option<&str>) -> Result<Settings> {
-    let mut builder = Config::builder().add_source(File::from(dir.join("config.yml")));
+fn load(dir: &Path, profile: Option<&str>) -> Result<Config> {
+    let mut builder = ConfigSource::builder().add_source(File::from(dir.join("config.yml")));
     if let Some(profile) = profile {
         builder = builder.add_source(File::from(dir.join(format!("config-{profile}.yml"))));
     }
