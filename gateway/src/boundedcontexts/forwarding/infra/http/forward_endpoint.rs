@@ -54,8 +54,8 @@ pub(crate) async fn forward(
             }
             response.streaming(answer.body)
         }
-        Err(failure) => {
-            let (status, message) = failure_view(&failure);
+        Err(error) => {
+            let (status, message) = failure_view(&error);
             HttpResponse::build(status).body(message)
         }
     }

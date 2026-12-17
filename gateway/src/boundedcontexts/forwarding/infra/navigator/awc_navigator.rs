@@ -11,7 +11,7 @@ use awc::{Client, Connector};
 use futures_core::Stream;
 
 use crate::boundedcontexts::forwarding::domain::navigator::{
-    NavigatorAnswer, NavigatorError, NavigatorPort, NavigatorRequest,
+    AnswerBody, NavigatorAnswer, NavigatorError, NavigatorPort, NavigatorRequest,
 };
 
 pub(crate) struct AwcNavigator {
@@ -24,7 +24,11 @@ impl AwcNavigator {
     pub(crate) fn new(timeout: Duration) -> Self {
         let connector = Connector::new().timeout(timeout);
         Self {
-            client: Client::builder().connector(connector).finish(),
+            // Navigator's 3xx go back to the client as they are: the gateway never follows them.
+            client: Client::builder()
+                .connector(connector)
+                .disable_redirects()
+                .finish(),
             timeout,
         }
     }
@@ -32,8 +36,9 @@ impl AwcNavigator {
 
 impl NavigatorPort for AwcNavigator {
     async fn send(&self, request: NavigatorRequest) -> Result<NavigatorAnswer, NavigatorError> {
+        // The method was parsed by actix from the client's request: it is a valid token.
         let method = Method::from_bytes(request.method.as_bytes())
-            .map_err(|_| NavigatorError::Unreachable)?;
+            .expect("the method comes from an already parsed request");
         let mut upstream = self
             .client
             .request(method, request.url)
@@ -58,8 +63,7 @@ impl NavigatorPort for AwcNavigator {
             .map(|(name, value)| (name.as_str().to_owned(), value.as_bytes().to_vec()))
             .collect();
         let status = answer.status().as_u16();
-        let body: std::pin::Pin<Box<dyn Stream<Item = Result<_, io::Error>>>> =
-            Box::pin(MapErr(answer));
+        let body: AnswerBody = Box::pin(MapErr(answer));
         Ok(NavigatorAnswer {
             status,
             headers,

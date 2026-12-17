@@ -10,7 +10,9 @@ unchanged (method, path, query, body; status and body of the answer), with `awc`
 
 - Target URL = `navigator.url` + path + query, never built from `Host`.
 - To navigator, dropped: hop-by-hop headers (plus `Host` and `Content-Length`, set by the
-  gateway's HTTP client), `Cookie`, `Authorization`, `X-Forwarded-*`.
+  gateway's HTTP client, and `Expect`, since the body is buffered), any header named in the
+  request's `Connection` value, `Cookie`, `Authorization`, `Forwarded`, `X-Forwarded-*`.
+- Redirects: navigator's 3xx are passed through to the client, never followed.
 - To the client, dropped: hop-by-hop headers (same set) and `Set-Cookie`.
 - Bodies cross as raw bytes, never encoded or decoded (`Content-Encoding` included); the gateway
   adds no `Accept-Encoding`.

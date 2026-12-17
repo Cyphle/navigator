@@ -2,12 +2,11 @@
 
 use bytes::Bytes;
 
-use crate::boundedcontexts::forwarding::domain::forward_failure::ForwardFailure;
 use crate::boundedcontexts::forwarding::domain::header_filter::{
-    forwards_to_client, forwards_to_navigator,
+    filter_for_navigator, forwards_to_client,
 };
 use crate::boundedcontexts::forwarding::domain::navigator::{
-    Headers, NavigatorAnswer, NavigatorPort, NavigatorRequest,
+    Headers, NavigatorAnswer, NavigatorError, NavigatorPort, NavigatorRequest,
 };
 use crate::boundedcontexts::forwarding::domain::navigator_url::navigator_url;
 
@@ -24,12 +23,8 @@ pub(crate) async fn forward_request<P: NavigatorPort>(
     navigator: &P,
     base_url: &str,
     request: ClientRequest<'_>,
-) -> Result<NavigatorAnswer, ForwardFailure> {
-    let headers = request
-        .headers
-        .into_iter()
-        .filter(|(name, _)| forwards_to_navigator(name))
-        .collect();
+) -> Result<NavigatorAnswer, NavigatorError> {
+    let headers = filter_for_navigator(request.headers);
     let answer = navigator
         .send(NavigatorRequest {
             method: request.method.to_owned(),
@@ -52,10 +47,11 @@ pub(crate) async fn forward_request<P: NavigatorPort>(
 mod tests {
     use std::cell::RefCell;
 
-    use futures_core::Stream;
+    use futures_util::stream;
+
+    use crate::boundedcontexts::forwarding::domain::navigator::AnswerBody;
 
     use super::*;
-    use crate::boundedcontexts::forwarding::domain::navigator::NavigatorError;
 
     struct FakeNavigator {
         outcome: RefCell<Option<Result<NavigatorAnswer, NavigatorError>>>,
@@ -78,20 +74,8 @@ mod tests {
         }
     }
 
-    fn empty_body() -> Pin<Box<dyn Stream<Item = Result<Bytes, std::io::Error>>>> {
-        Box::pin(Empty)
-    }
-
-    use std::pin::Pin;
-    use std::task::{Context, Poll};
-
-    struct Empty;
-
-    impl Stream for Empty {
-        type Item = Result<Bytes, std::io::Error>;
-        fn poll_next(self: Pin<&mut Self>, _: &mut Context<'_>) -> Poll<Option<Self::Item>> {
-            Poll::Ready(None)
-        }
+    fn empty_body() -> AnswerBody {
+        Box::pin(stream::empty())
     }
 
     fn header(name: &str, value: &str) -> (String, Vec<u8>) {
@@ -126,7 +110,7 @@ mod tests {
 
         let answer = forward_request(&navigator, "http://navigator:8081/", client_request())
             .await
-            .unwrap_or_else(|failure| panic!("expected an answer, got {failure:?}"));
+            .unwrap_or_else(|error| panic!("expected an answer, got {error:?}"));
 
         let received = navigator.received.borrow_mut().take().expect("a call");
         assert_eq!(received.method, "POST");
