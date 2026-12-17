@@ -22,7 +22,9 @@ process.
 
 - Every task starts by syncing with the remote: `git fetch --prune`, then compare the current
   branch with its upstream and with `origin/main`. Any divergence (behind, unpushed commits,
-  upstream gone) is reported to the human before working.
+  upstream gone) is reported to the human before working. At session start, the hook
+  `.claude/hooks/sync-check.sh` does it and fast-forwards local `main` to `origin/main`; if it
+  cannot, it says so and changes nothing. A later task or a subagent syncs itself.
 - An agent never merges and never moves a ticket to Done.
 - Each change to the harness (`.claude/`, `CLAUDE.md`) gets its own commit, separate
   from code and from other harness changes.
