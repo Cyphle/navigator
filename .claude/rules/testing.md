@@ -20,6 +20,9 @@ Each level has its role and its dose. We do not re-test at one level what anothe
 - They test the **connections to side effects**: for example the database access functions that
   contain SQL.
 - They are slow tests, so we do not cover every case: **2 tests max per function**.
+- **Prefer a testcontainer** for the side effect: the database, the cloud services (localstack).
+  If it is not possible, discuss it with the human before writing anything else.
+- Only the gateway stubs another service (navigator), with a **WireMock** container.
 
 ## Domain tests
 

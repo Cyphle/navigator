@@ -30,7 +30,7 @@ unchanged (method, path, query, body; status and body of the answer), with `awc`
 | --- | --- |
 | `mise run gateway:install` | fetch the toolchain and the dependencies |
 | `mise run gateway:check` | `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` |
-| `mise run gateway:test` | run the tests |
+| `mise run gateway:test` | run the tests; the integration tests start a WireMock container as navigator's stub, so Docker must be running |
 | `mise run gateway:run` | start the gateway with the `local` profile on `127.0.0.1:8080` |
 
 ## Configuration
