@@ -5,8 +5,12 @@ export const fetchHello = async (): Promise<string> => {
   if (!response.ok) {
     throw new Error(`GET /api/hello failed with status ${response.status}`);
   }
-  const body = (await response.json()) as { message: string };
-  return body.message;
+  const body: unknown = await response.json();
+  const message = (body as { message?: unknown } | null)?.message;
+  if (typeof message !== "string") {
+    throw new Error("GET /api/hello returned a body without a string message");
+  }
+  return message;
 };
 
 export const useHello = () => {
