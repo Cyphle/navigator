@@ -35,7 +35,7 @@ The front only calls `/api/...`. In dev, Vite proxies `/api` to the gateway and 
 
 ## Notes
 
-- `@/` is the alias of `src/`. shadcn components go to `src/components/ui/` (`components.json`);
-  they are excluded from ESLint.
+- `@/` is the alias of `src/`. shadcn components go to `src/components/ui/` (`components.json`)
+  and follow the same lint rules as the rest (style: `.claude/rules/front.md`).
 - TypeScript is pinned to 6.x: typescript-eslint does not support TypeScript 7 yet.
 - pnpm is pinned to 11.x through the mise `npm:` backend: pnpm 12 via aqua fails its sigstore check in this environment.
