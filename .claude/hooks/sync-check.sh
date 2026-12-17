@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SessionStart hook: fetch the remote, fast-forward local main to origin/main (git pull --ff-only
-# origin main, run where main is checked out), and report how the
+# origin main where main is checked out, else git fetch origin main:main), and report how the
 # current branch stands against its upstream and origin/main. Prints a JSON message for the human
 # and the agent.
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
@@ -24,12 +24,13 @@ else
     # main is behind (or missing): update it where it is checked out, else through a fetch.
     wt=$(git worktree list --porcelain | awk '/^worktree /{p=substr($0,10)} $0=="branch refs/heads/main"{print p; exit}')
     if [ -n "$wt" ]; then
-      git -C "$wt" pull --ff-only --no-rebase --quiet origin main >/dev/null 2>&1
+      git -C "$wt" pull --ff-only --no-rebase --no-autostash --quiet origin main >/dev/null 2>&1
     else
       git fetch --quiet origin main:main >/dev/null 2>&1
     fi
-    if [ "$(git rev-parse --verify --quiet refs/heads/main)" = "$target" ]; then
-      lines+=("- local main fast-forwarded to origin/main")
+    after=$(git rev-parse --verify --quiet refs/heads/main)
+    if [ -n "$after" ] && [ "$after" != "$before" ] && git merge-base --is-ancestor "$target" "$after"; then
+      if [ -z "$before" ]; then lines+=("- local main created from origin/main"); else lines+=("- local main fast-forwarded to origin/main"); fi
     else
       lines+=("- local main could NOT be fast-forwarded to origin/main (local changes in the way, or pull failed): report it to the human")
     fi
