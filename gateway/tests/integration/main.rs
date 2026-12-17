@@ -1,20 +1,21 @@
-//! The gateway, started as a real process, against a stub navigator: what navigator answers comes
+//! The gateway, started as a real process, against a WireMock container standing in for navigator: what navigator answers comes
 //! back through the gateway unchanged.
 
 mod gateway_process;
-mod stub_navigator;
+mod wiremock_navigator;
 
 use awc::Client;
 use gateway_process::GatewayProcess;
-use stub_navigator::StubNavigator;
+use wiremock_navigator::WireMockNavigator;
 
 const OK_BODY: &str = r#"{"message":"hello","items":[1,2,3]}"#;
 const NOT_FOUND_BODY: &str = r#"{"error":"not found","path":"/missing"}"#;
 
 #[actix_web::test]
 async fn a_200_with_its_json_body_comes_back_unchanged() {
-    let navigator = StubNavigator::start(200, "OK", OK_BODY);
-    let gateway = GatewayProcess::start(&navigator.url());
+    let navigator = WireMockNavigator::start().await;
+    navigator.stub_get("/hello", 200, OK_BODY).await;
+    let gateway = GatewayProcess::start(navigator.url());
 
     let mut response = Client::default()
         .get(format!("{}/hello", gateway.url()))
@@ -28,13 +29,14 @@ async fn a_200_with_its_json_body_comes_back_unchanged() {
         "application/json"
     );
     assert_eq!(response.body().await.unwrap(), OK_BODY.as_bytes());
-    assert_eq!(navigator.received_paths(), ["/hello"]);
+    assert_eq!(navigator.received_paths().await, ["/hello"]);
 }
 
 #[actix_web::test]
 async fn a_404_with_its_body_comes_back_unchanged() {
-    let navigator = StubNavigator::start(404, "Not Found", NOT_FOUND_BODY);
-    let gateway = GatewayProcess::start(&navigator.url());
+    let navigator = WireMockNavigator::start().await;
+    navigator.stub_get("/missing", 404, NOT_FOUND_BODY).await;
+    let gateway = GatewayProcess::start(navigator.url());
 
     let mut response = Client::default()
         .get(format!("{}/missing", gateway.url()))
@@ -48,5 +50,5 @@ async fn a_404_with_its_body_comes_back_unchanged() {
         "application/json"
     );
     assert_eq!(response.body().await.unwrap(), NOT_FOUND_BODY.as_bytes());
-    assert_eq!(navigator.received_paths(), ["/missing"]);
+    assert_eq!(navigator.received_paths().await, ["/missing"]);
 }
