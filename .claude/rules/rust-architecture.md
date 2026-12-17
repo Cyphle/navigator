@@ -40,6 +40,9 @@ Applies to every chunk written in Rust (a microservice, for example). A chunk in
 
 - Without a profile, we are in **prod**: only `config/config.yml` is read.
 - With a profile `<profile>`, `config/config-<profile>.yml` is read **on top of** `config.yml`.
+- We load a **configuration**, never "settings": the loaded struct is `Config` (nested ones
+  `<Part>Config`), the variable holding it `config`. The `config` crate's own `Config` is imported
+  under another name (e.g. `ConfigSource`).
 
 ## Bounded contexts
 
