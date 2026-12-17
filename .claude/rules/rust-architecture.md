@@ -4,10 +4,11 @@ paths:
   - "**/Cargo.toml"
 ---
 
-# Architecture of a Rust chunk — hexagonal, split into bounded contexts (DDD)
+# Architecture of a Rust chunk
 
-Applies to every chunk written in Rust that has a business domain (a microservice, for example). A
-chunk in another technology (Python…) will get its own rule, written along with it.
+Applies to every chunk written in Rust. A chunk with a business domain (a microservice, for
+example) is hexagonal, split into bounded contexts (DDD). A chunk in another technology (Python…)
+will get its own rule, written along with it.
 
 **No domain, no hexagon.** The hexagonal architecture serves DDD: a purely technical chunk or module
 (the gateway, for example) has no business domain, so it has no bounded contexts, no layers and no
