@@ -1,0 +1,8 @@
+# Prod profile (no APP_PROFILE). Minimal: the prod values (navigator URL, bind address) come with
+# the deployment.
+server:
+  host: 0.0.0.0
+  port: 8080
+  body_limit_bytes: 1048576
+navigator:
+  upstream_timeout_seconds: 30

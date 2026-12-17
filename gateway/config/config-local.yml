@@ -1,0 +1,4 @@
+server:
+  host: 127.0.0.1
+navigator:
+  url: http://127.0.0.1:8081

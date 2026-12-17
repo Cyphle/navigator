@@ -1,0 +1,10 @@
+[package]
+name = "gateway"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+actix-web = "4"
+config = { version = "0.15", default-features = false, features = ["yaml"] }
+serde = { version = "1", features = ["derive"] }
