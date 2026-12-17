@@ -25,3 +25,9 @@ From the repo root (or any folder inside it).
 - `APP_PROFILE=local`: `config/config-local.yml` on top of `config.yml` (binds `127.0.0.1`).
 - `config/config.yml` is minimal: the prod values come with the deployment.
 - The binary reads `config/` from the working directory: it starts from `navigator/` (the `run` task does it). A runtime config path comes with the deployment.
+
+## Endpoints
+
+| Endpoint | Answer |
+| --- | --- |
+| `GET /hello` | 200, JSON `{"message": "..."}` (`src/technical/`) |
