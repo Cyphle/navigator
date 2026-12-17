@@ -590,9 +590,7 @@ version = "0.1.0"
 dependencies = [
  "actix-web",
  "awc",
- "bytes",
  "config",
- "futures-core",
  "futures-util",
  "serde",
 ]

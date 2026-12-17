@@ -1,6 +1,7 @@
 //! Which headers cross the gateway, in each direction.
 
-use super::navigator::Headers;
+/// Header names and raw values, in order.
+pub(crate) type Headers = Vec<(String, Vec<u8>)>;
 
 /// Headers meaningful for one connection only (RFC 9110), never forwarded. `host` and
 /// `content-length` belong here too: the HTTP client sets them for the target and the body.
