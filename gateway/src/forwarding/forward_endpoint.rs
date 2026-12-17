@@ -89,37 +89,18 @@ pub(crate) async fn forward(
             }
             response.streaming(answer)
         }
-        Err(error) => failure_status(&error).into_response(),
+        Err(error) => failure_response(&error),
     }
 }
 
-/// Any timeout, connecting included, is a 504; every other failure is a 502.
-fn failure_status(error: &SendRequestError) -> Failure {
+/// Any timeout, connecting included, is a 504; every other failure is a 502. The body is generic
+/// on purpose: nothing about navigator leaks.
+fn failure_response(error: &SendRequestError) -> HttpResponse {
     match error {
         SendRequestError::Timeout | SendRequestError::Connect(ConnectError::Timeout) => {
-            Failure::Timeout
+            HttpResponse::build(StatusCode::GATEWAY_TIMEOUT).body("Gateway Timeout")
         }
-        _ => Failure::Unreachable,
-    }
-}
-
-#[derive(Debug, PartialEq, Eq)]
-enum Failure {
-    Unreachable,
-    Timeout,
-}
-
-impl Failure {
-    /// The body is generic on purpose: nothing about navigator leaks.
-    fn into_response(self) -> HttpResponse {
-        match self {
-            Failure::Unreachable => {
-                HttpResponse::build(StatusCode::BAD_GATEWAY).body("Bad Gateway")
-            }
-            Failure::Timeout => {
-                HttpResponse::build(StatusCode::GATEWAY_TIMEOUT).body("Gateway Timeout")
-            }
-        }
+        _ => HttpResponse::build(StatusCode::BAD_GATEWAY).body("Bad Gateway"),
     }
 }
 
@@ -128,15 +109,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn response_and_connect_timeouts_are_timeouts_other_failures_are_unreachable() {
-        assert_eq!(failure_status(&SendRequestError::Timeout), Failure::Timeout);
+    fn response_and_connect_timeouts_are_504_other_failures_are_502() {
         assert_eq!(
-            failure_status(&SendRequestError::Connect(ConnectError::Timeout)),
-            Failure::Timeout
+            failure_response(&SendRequestError::Timeout).status(),
+            StatusCode::GATEWAY_TIMEOUT
         );
         assert_eq!(
-            failure_status(&SendRequestError::Connect(ConnectError::Unresolved)),
-            Failure::Unreachable
+            failure_response(&SendRequestError::Connect(ConnectError::Timeout)).status(),
+            StatusCode::GATEWAY_TIMEOUT
+        );
+        assert_eq!(
+            failure_response(&SendRequestError::Connect(ConnectError::Unresolved)).status(),
+            StatusCode::BAD_GATEWAY
         );
     }
 }
