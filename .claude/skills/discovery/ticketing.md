@@ -72,6 +72,10 @@ One sentence: the step, in its chunk and layer. Tasks follow the build order, fo
 3. `navigator`: call the new function;
 4. `front`: the screen.
 
+- A ticket's tasks are its sub-issues. The ticket's Tasks section lists them **by ID**, in build
+  order: opening the ticket shows where its implementation is done.
+- Every ticket or task created is announced to the human: ID and title.
+
 ## The scope
 
 - **One ticket = one business rule or one technical requirement.** If there are more, split.
