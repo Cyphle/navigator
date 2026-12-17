@@ -6,7 +6,8 @@
 ## Prerequisites
 
 - [mise](https://mise.jdx.dev): on a fresh clone run `mise trust` at the repo root first (then
-  `mise install` if a chunk pins tools; the root pins no toolchain).
+  `mise install` in each chunk folder that pins tools: the root pins no toolchain and does not
+  load chunk configs).
 - Docker with the Compose plugin, daemon running (Docker Desktop, OrbStack, colima...).
 
 ## Tasks
@@ -50,3 +51,7 @@ Ports are bound to `127.0.0.1` only. Images are pinned to exact tags in `local/d
   and mise drops the `.sh`. The root `mise.toml` points at `local/mise-tasks` (`task_config.includes`),
   so the tasks are found from any folder of the repo. Scripts move to `local/` themselves to find
   `docker-compose.yml`. A chunk moved to its own repo needs its own `mise.toml`.
+- Convention for every chunk: task scripts live in `<chunk>/mise-tasks/<chunk>/` (so the `<chunk>:`
+  prefix works, like `infra/local/mise-tasks/infra/`). A task started from the root does not get
+  the chunk's pinned tools: the script cds into its chunk and runs tools with
+  `mise exec -- <tool>`.

@@ -1,4 +1,5 @@
-# Root: no app toolchain (each chunk pins its own in <chunk>/mise.toml). Includes each chunk's file-task folder.
+# Root: no app toolchain (each chunk pins its own in <chunk>/mise.toml). Includes each chunk's
+# file-task folder.
 # A task started from the root does not get the chunk's pinned tools: its script cds into the chunk
 # and runs them with `mise exec -- <tool>`.
 [task_config]
