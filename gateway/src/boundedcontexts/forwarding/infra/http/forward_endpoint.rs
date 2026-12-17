@@ -1,52 +1,67 @@
-//! The catch-all endpoint: sends the request to navigator and returns its answer.
+//! The catch-all endpoint: HTTP in, HTTP out, around the forwarding use case.
 
-use std::time::Duration;
-
+use actix_web::http::StatusCode;
 use actix_web::{HttpRequest, HttpResponse, web};
-use awc::Client;
-use awc::error::SendRequestError;
+use futures_util::StreamExt;
 
-use crate::boundedcontexts::forwarding::domain::header_filter::{
-    forwards_to_client, forwards_to_navigator,
+use crate::boundedcontexts::forwarding::infra::navigator::AwcNavigator;
+use crate::boundedcontexts::forwarding::usecases::forward_request_use_case::{
+    ClientRequest, forward_request,
 };
-use crate::boundedcontexts::forwarding::domain::navigator_url::navigator_url;
 
-/// What the endpoint needs to reach navigator.
-pub(crate) struct Navigator {
+/// What the endpoint needs: navigator's base URL and the limit on the request body, as sent on
+/// the wire.
+pub(crate) struct ForwardConfig {
     pub(crate) base_url: String,
-    pub(crate) timeout: Duration,
+    pub(crate) body_limit_bytes: usize,
 }
 
 pub(crate) async fn forward(
     request: HttpRequest,
-    body: web::Bytes,
-    navigator: web::Data<Navigator>,
-    client: web::Data<Client>,
+    mut payload: web::Payload,
+    config: web::Data<ForwardConfig>,
+    navigator: web::Data<AwcNavigator>,
 ) -> HttpResponse {
-    let url = navigator_url(
-        &navigator.base_url,
-        request.uri().path(),
-        request.uri().query(),
-    );
-    let mut upstream = client.request(request.method().clone(), url);
-    upstream = upstream.timeout(navigator.timeout);
-    for (name, value) in request.headers() {
-        if forwards_to_navigator(name.as_str()) {
-            upstream = upstream.append_header((name.clone(), value.clone()));
+    // `web::Payload` is the raw stream: no decoding by `Content-Encoding`.
+    let mut body = web::BytesMut::new();
+    while let Some(chunk) = payload.next().await {
+        let Ok(chunk) = chunk else {
+            return HttpResponse::BadRequest().finish();
+        };
+        if body.len() + chunk.len() > config.body_limit_bytes {
+            return HttpResponse::PayloadTooLarge().finish();
         }
+        body.extend_from_slice(&chunk);
     }
 
-    match upstream.send_body(body).await {
+    let client_request = ClientRequest {
+        method: request.method().as_str(),
+        path: request.uri().path(),
+        query: request.uri().query(),
+        headers: request
+            .headers()
+            .iter()
+            .map(|(name, value)| (name.as_str().to_owned(), value.as_bytes().to_vec()))
+            .collect(),
+        body: body.freeze(),
+    };
+    match forward_request(navigator.get_ref(), &config.base_url, client_request).await {
         Ok(answer) => {
-            let mut response = HttpResponse::build(answer.status());
-            for (name, value) in answer.headers() {
-                if forwards_to_client(name.as_str()) {
-                    response.append_header((name.clone(), value.clone()));
+            let status = StatusCode::from_u16(answer.status).unwrap_or(StatusCode::BAD_GATEWAY);
+            let mut response = HttpResponse::build(status);
+            for (name, value) in answer.headers {
+                if let (Ok(name), Ok(value)) = (
+                    actix_web::http::header::HeaderName::from_bytes(name.as_bytes()),
+                    actix_web::http::header::HeaderValue::from_bytes(&value),
+                ) {
+                    response.append_header((name, value));
                 }
             }
-            response.streaming(answer)
+            response.streaming(answer.body)
         }
-        Err(SendRequestError::Timeout) => HttpResponse::GatewayTimeout().body("Gateway Timeout"),
-        Err(_) => HttpResponse::BadGateway().body("Bad Gateway"),
+        Err(failure) => HttpResponse::build(
+            StatusCode::from_u16(failure.status()).unwrap_or(StatusCode::BAD_GATEWAY),
+        )
+        .body(failure.message()),
     }
 }

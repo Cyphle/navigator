@@ -15,7 +15,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn navigator_url_appends_path_and_query_to_the_base_url_and_has_no_host_input() {
+    fn navigator_url_appends_path_and_query_to_the_base_url() {
         assert_eq!(
             navigator_url("http://127.0.0.1:8081/", "/api/items", Some("a=1&b=2")),
             "http://127.0.0.1:8081/api/items?a=1&b=2"

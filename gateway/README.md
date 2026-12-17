@@ -9,10 +9,12 @@ unchanged (method, path, query, body; status and body of the answer), with `awc`
 ## Forwarding
 
 - Target URL = `navigator.url` + path + query, never built from `Host`.
-- To navigator, dropped: hop-by-hop headers (plus `Host`, `Content-Length`, set by the client),
+- To navigator, dropped: hop-by-hop headers (plus `Host`, `Content-Length`, set by the gateway's HTTP client),
   `Cookie`, `Authorization`, `X-Forwarded-*`.
 - To the client, dropped: hop-by-hop headers (same set) and `Set-Cookie`.
-- Navigator unreachable: 502; timeout: 504; generic body.
+- Bodies cross as raw bytes, never encoded or decoded (`Content-Encoding` included); the gateway
+  adds no `Accept-Encoding`.
+- Navigator unreachable: 502; timeout (connecting included): 504; generic body.
 
 ## Run
 
@@ -44,4 +46,4 @@ unchanged (method, path, query, body; status and body of the answer), with `awc`
 | `navigator.url` | base URL of navigator |
 | `navigator.upstream_timeout_seconds` | timeout of a call to navigator |
 
-The body limit applies to request bodies; the timeout to the call to navigator.
+The body limit applies to request bodies, as sent on the wire (413 above it); the timeout to the call to navigator.
