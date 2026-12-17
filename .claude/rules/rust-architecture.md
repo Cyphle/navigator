@@ -6,8 +6,13 @@ paths:
 
 # Architecture of a Rust chunk — hexagonal, split into bounded contexts (DDD)
 
-Applies to every chunk written in Rust (a microservice, for example). A chunk in another technology
-(Python…) will get its own rule, written along with it.
+Applies to every chunk written in Rust that has a business domain (a microservice, for example). A
+chunk in another technology (Python…) will get its own rule, written along with it.
+
+**No domain, no hexagon.** The hexagonal architecture serves DDD: a purely technical chunk or module
+(the gateway, for example) has no business domain, so it has no bounded contexts, no layers and no
+traits for indirection. It is cut into flat modules by technical concern, as simple as possible. The
+sections on configuration, code rules and naming still apply.
 
 ```
 <chunk>/
