@@ -56,7 +56,8 @@ impl GatewayProcess {
         loop {
             self.assert_still_running();
             if TcpStream::connect(("127.0.0.1", self.port)).is_ok() {
-                // The port may belong to another process if the gateway died meanwhile.
+                // Catches a gateway that died at startup. It narrows, does not close, the window
+                // where another process takes the freed port first.
                 self.assert_still_running();
                 return;
             }

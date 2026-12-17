@@ -19,6 +19,7 @@ impl WireMockNavigator {
     pub(crate) async fn start() -> Self {
         let container = GenericImage::new("wiremock/wiremock", "3.13.1")
             .with_exposed_port(WIREMOCK_PORT.tcp())
+            // The banner's last line, printed once the server listens; tied to the pinned image.
             .with_wait_for(WaitFor::message_on_stdout("extensions:"))
             .start()
             .await

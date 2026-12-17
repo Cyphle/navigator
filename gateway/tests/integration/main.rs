@@ -1,5 +1,5 @@
-//! The gateway, started as a real process, against a WireMock container standing in for navigator: what navigator answers comes
-//! back through the gateway unchanged.
+//! The gateway, started as a real process, against a WireMock container standing in for
+//! navigator: what navigator answers comes back through the gateway unchanged.
 
 mod gateway_process;
 mod wiremock_navigator;
