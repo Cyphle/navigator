@@ -5,8 +5,8 @@ description: The implementation workflow. Take a Linear ticket in Todo, have it 
 
 # Implementation
 
-One ticket at a time. Each task (sub-issue) gets its own branch and PR. At most **3 tasks write code
-at the same time** (In Progress or To Review), to keep the open PRs few. Proof and git: [`proof-and-git.md`](proof-and-git.md), next to this file.
+One ticket at a time. Each task (sub-issue) gets its own branch and PR. At most **2 tasks in
+implementation at the same time** (In Progress). Proof and git: [`proof-and-git.md`](proof-and-git.md), next to this file.
 Ticket format: [`ticketing.md`](../discovery/ticketing.md).
 
 ## 1 · Start
@@ -34,7 +34,7 @@ Present their remarks to the human, with yours. The human decides:
 
 ## 3 · Develop
 
-Steps 3 to 5 run per task. Take the next tasks in build order, up to 3 writing code at a time, only
+Steps 3 to 5 run per task. Take the next tasks in build order, up to 2 In Progress at a time, only
 those whose dependencies are merged; move each to **In Progress**.
 
 1. Create the branch `nav-<n>-<slug>` (`<n>`: the task's number) from `main` in a dedicated worktree
