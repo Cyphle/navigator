@@ -6,31 +6,50 @@ use std::path::Path;
 use config::{Config, ConfigError, File};
 use serde::Deserialize;
 
-pub(crate) const PROFILE_ENV_VAR: &str = "APP_PROFILE";
+const PROFILE_ENV_VAR: &str = "APP_PROFILE";
 
 #[derive(Debug, Deserialize)]
-#[allow(dead_code, reason = "fields are read by the forwarding, not built yet")]
 pub(crate) struct Settings {
     pub(crate) server: ServerSettings,
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "read by the forwarding, not built yet")
+    )]
     pub(crate) navigator: NavigatorSettings,
 }
 
 #[derive(Debug, Deserialize)]
-#[allow(
-    dead_code,
-    reason = "body_limit_bytes is read by the forwarding, not built yet"
-)]
 pub(crate) struct ServerSettings {
     pub(crate) host: String,
     pub(crate) port: u16,
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "read by the forwarding, not built yet")
+    )]
     pub(crate) body_limit_bytes: usize,
 }
 
 #[derive(Debug, Deserialize)]
-#[allow(dead_code, reason = "fields are read by the forwarding, not built yet")]
 pub(crate) struct NavigatorSettings {
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "read by the forwarding, not built yet")
+    )]
     pub(crate) url: String,
+    #[cfg_attr(
+        not(test),
+        expect(dead_code, reason = "read by the forwarding, not built yet")
+    )]
     pub(crate) upstream_timeout_seconds: u64,
+}
+
+/// Reads `config/` of the working directory, with the profile named by `APP_PROFILE`
+/// (prod if unset or empty).
+pub(crate) fn load_from_env() -> Result<Settings, ConfigError> {
+    let profile = std::env::var(PROFILE_ENV_VAR)
+        .ok()
+        .filter(|profile| !profile.is_empty());
+    load(Path::new("config"), profile.as_deref())
 }
 
 /// Loads `config.yml` from `config_dir`, then the `profile` overrides if there is a profile.
@@ -57,5 +76,9 @@ mod tests {
         assert_eq!(settings.server.body_limit_bytes, 1_048_576);
         assert_eq!(settings.navigator.url, "http://127.0.0.1:8081");
         assert_eq!(settings.navigator.upstream_timeout_seconds, 30);
+        assert!(
+            load(&dir, None).is_err(),
+            "prod alone must fail without navigator.url"
+        );
     }
 }

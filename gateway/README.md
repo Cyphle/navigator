@@ -13,15 +13,17 @@ comes next.
 | Task | What |
 | --- | --- |
 | `mise run gateway:install` | fetch the toolchain and the dependencies |
-| `mise run gateway:check` | `cargo fmt --check` and `cargo clippy -- -D warnings` |
+| `mise run gateway:check` | `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` |
 | `mise run gateway:test` | run the tests |
 | `mise run gateway:run` | start the gateway with the `local` profile on `127.0.0.1:8080` |
 
 ## Configuration
 
+- The binary reads `config/` from the working directory: it starts from `gateway/` (the `run` task
+  does it).
 - `config/config.yml`: prod profile, read when `APP_PROFILE` is unset. Minimal: the prod values
   (navigator URL, bind address) come with the deployment, so prod does not start without
-  `navigator.url`.
+  `navigator.url`. How prod gets `navigator.url` is decided with the deployment.
 - `config/config-<profile>.yml`: read on top of `config.yml` when `APP_PROFILE=<profile>`.
   `config-local.yml` binds `127.0.0.1` and targets navigator at `http://127.0.0.1:8081`.
 
