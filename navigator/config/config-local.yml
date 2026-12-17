@@ -1,0 +1,3 @@
+# Local profile (APP_PROFILE=local), read on top of config.yml.
+server:
+  host: 127.0.0.1
