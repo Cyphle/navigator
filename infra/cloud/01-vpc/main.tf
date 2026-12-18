@@ -8,12 +8,12 @@ locals {
   tags = ["navigator", "terraform", "01-vpc"]
 }
 
-# The name `navigator` is read by name by the Kubernetes leaf: do not rename.
 resource "scaleway_vpc" "main" {
   name = "navigator"
   tags = local.tags
 }
 
+# The Kubernetes leaf reads this private network by its name `navigator`: do not rename.
 resource "scaleway_vpc_private_network" "main" {
   name   = "navigator"
   vpc_id = scaleway_vpc.main.id
