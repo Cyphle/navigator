@@ -37,7 +37,7 @@ sections on configuration, code rules and naming still apply.
     │       └── config/          # context-specific config, if needed
     ├── security/                # middlewares (token checker), endpoints (info),
     │                            # helpers (token introspection). Its config is in src/config/
-    ├── technical/               # observability, technical endpoints (/health, /liveness…).
+    ├── technical/               # observability, technical endpoints (/liveness, /readiness…).
     │                            # Its config is in src/config/
     └── testing/                 # test helpers: fixtures, test object factories…
 ```
