@@ -1,7 +1,8 @@
 # infra
 
-> The shared local infrastructure: Postgres and Keycloak in containers. Read it to start the
-> infra or to find its ports, credentials and URLs. Architecture: ADR-2 (`docs/adr/`).
+> The shared infrastructure: local (Postgres and Keycloak in containers, below) and cloud
+> (Scaleway, see [cloud/README.md](cloud/README.md)). Read it to start the local infra or to find
+> its ports, credentials and URLs. Architecture: ADR-2 (`docs/adr/`).
 
 ## Prerequisites
 

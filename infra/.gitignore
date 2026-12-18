@@ -1,0 +1,8 @@
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+# .terraform.lock.hcl stays tracked
+
+# Kubeconfig written by the cluster leaf
+kubeconfig*
