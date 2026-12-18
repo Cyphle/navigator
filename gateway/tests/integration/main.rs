@@ -1,5 +1,6 @@
-//! The gateway, started as a real process, against a WireMock container standing in for
-//! navigator: what navigator answers comes back through the gateway unchanged.
+//! The gateway, started as a real process. Against a WireMock container standing in for
+//! navigator: what navigator answers comes back through the gateway unchanged. Against an
+//! unreachable navigator (no container): `/health` still answers, other paths fail with 502.
 
 mod gateway_process;
 mod wiremock_navigator;
@@ -10,6 +11,7 @@ use wiremock_navigator::WireMockNavigator;
 
 const OK_BODY: &str = r#"{"message":"hello","items":[1,2,3]}"#;
 const NOT_FOUND_BODY: &str = r#"{"error":"not found","path":"/missing"}"#;
+const DEAD_NAVIGATOR_URL: &str = "http://127.0.0.1:1";
 
 #[actix_web::test]
 async fn a_200_with_its_json_body_comes_back_unchanged() {
@@ -53,19 +55,18 @@ async fn a_404_with_its_body_comes_back_unchanged() {
     assert_eq!(navigator.received_paths().await, ["/missing"]);
 }
 
-const DEAD_NAVIGATOR_URL: &str = "http://127.0.0.1:1";
-
 #[actix_web::test]
 async fn health_answers_200_while_navigator_is_unreachable() {
     let gateway = GatewayProcess::start(DEAD_NAVIGATOR_URL);
 
-    let response = Client::default()
+    let mut response = Client::default()
         .get(format!("{}/health", gateway.url()))
         .send()
         .await
         .expect("gateway answers");
 
     assert_eq!(response.status().as_u16(), 200);
+    assert!(response.body().await.unwrap().is_empty());
 }
 
 #[actix_web::test]
