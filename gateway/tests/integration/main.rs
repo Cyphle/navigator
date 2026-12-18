@@ -1,6 +1,6 @@
 //! The gateway, started as a real process. Against a WireMock container standing in for
 //! navigator: what navigator answers comes back through the gateway unchanged. Against an
-//! unreachable navigator (no container): `/health` still answers, other paths fail with 502.
+//! unreachable navigator (no container): `/health` still answers, other requests are forwarded and fail with 502.
 
 mod gateway_process;
 mod wiremock_navigator;
@@ -70,11 +70,11 @@ async fn health_answers_200_while_navigator_is_unreachable() {
 }
 
 #[actix_web::test]
-async fn other_paths_are_still_forwarded_while_navigator_is_unreachable() {
+async fn non_get_health_is_forwarded_while_navigator_is_unreachable() {
     let gateway = GatewayProcess::start(DEAD_NAVIGATOR_URL);
 
     let response = Client::default()
-        .get(format!("{}/hello", gateway.url()))
+        .post(format!("{}/health", gateway.url()))
         .send()
         .await
         .expect("gateway answers");

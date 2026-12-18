@@ -1,12 +1,12 @@
 mod config;
 mod forwarding;
-mod health;
+mod technical;
 
 use std::time::Duration;
 
 use actix_web::{App, HttpServer, web};
 use forwarding::{Forwarder, forward};
-use health::get_health;
+use technical::get_health;
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
