@@ -26,19 +26,23 @@ cp infra/.env.example infra/.env && chmod 600 infra/.env   # then fill it in
 
 - `SCW_*`: the Scaleway provider, the CLI and `docker login` for manual pushes.
 - `AWS_*`: the same key, for the Terraform S3 state backend only.
-- Run cloud commands from inside `infra/cloud` or `infra/local-to-cloud`, never from a task started
-  there for a local purpose: the env follows the current folder.
+- Do not run `infra:up`, `infra:down` or `infra:reset` from `infra/cloud` or `infra/local-to-cloud`:
+  they would inherit the key.
 - `mise env` prints values in clear (meant for `eval`): do not paste its output.
 
 ## State bucket
 
 Created by hand, once, in the Scaleway console: Object Storage, region `fr-par`, **private**,
-**versioning on**. Its name goes in each leaf's backend config (`bucket`, endpoint
-`https://s3.fr-par.scw.cloud`, region `fr-par`). One state file per leaf, keyed by the leaf name.
+**versioning on**. Its name goes in each leaf's backend config (`bucket`, `region = "fr-par"`). One
+state file per leaf, keyed by the leaf name. The S3 backend on Scaleway needs
+`endpoints = { s3 = "https://s3.fr-par.scw.cloud" }`, `use_path_style = true` and the flags
+`skip_credentials_validation`, `skip_region_validation`, `skip_requesting_account_id`,
+`skip_s3_checksum`. The backend block of the first leaf (`01-vpc`, a later ticket) is the reference
+for the others.
 
 ## Layout
 
-One folder per layer, applied in order, one Terraform state each (like CloudBuster's `infra/cloud`):
+One folder per layer, applied in order, one Terraform state each:
 `01-vpc/`, `02-kubernetes/`... (added by their tickets). Each leaf commits its
 `.terraform.lock.hcl`. Never committed (`infra/.gitignore`): `*.tfstate*`, `.terraform/`, the
 kubeconfig file. Every `terraform apply` is run and confirmed by a human.

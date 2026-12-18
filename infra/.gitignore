@@ -6,3 +6,10 @@
 
 # Kubeconfig written by the cluster leaf
 kubeconfig*
+
+# Credentials and plans (infra/.env.example stays tracked)
+.env
+.env.*
+!.env.example
+*.tfplan
+*.tfvars

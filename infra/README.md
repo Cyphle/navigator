@@ -14,7 +14,8 @@
 ## Tasks
 
 Run from the repo root or from inside `infra/` or `infra/local/`, same names. The local infra
-lives in `infra/local/`.
+lives in `infra/local/`. Do not run them from `infra/cloud` or `infra/local-to-cloud`: they would
+inherit the cloud key.
 
 `mise tasks` lists them.
 
