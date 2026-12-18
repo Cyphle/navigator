@@ -26,7 +26,7 @@ resource "scaleway_vpc_private_network" "main" {
   }
 }
 
-# The DNS A record points at this IP: destroying it would break the record.
+# The A record below points at this IP: destroying it would break the record.
 resource "scaleway_lb_ip" "main" {
   zone = "fr-par-1"
   tags = local.tags
@@ -34,4 +34,13 @@ resource "scaleway_lb_ip" "main" {
   lifecycle {
     prevent_destroy = true
   }
+}
+
+# Record only: the zone `one-navigator.fr` lives on Scaleway and was created by hand.
+resource "scaleway_domain_record" "app" {
+  dns_zone = "one-navigator.fr"
+  name     = "app"
+  type     = "A"
+  data     = scaleway_lb_ip.main.ip_address
+  ttl      = 300
 }

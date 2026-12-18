@@ -11,6 +11,8 @@
   `mise.toml` files carry the same pins: change both together. The local tasks (`infra:up`...)
   do not get these tools.
 - A Scaleway **project**, created by hand.
+- The DNS zone `one-navigator.fr` on Scaleway (Domains and DNS), created by hand. Terraform manages
+  only its records, never the zone or the domain.
 - A Scaleway **API key** with IAM rights on that project: set an expiry, and never type it on a
   command line (shell history): edit the file instead.
 
