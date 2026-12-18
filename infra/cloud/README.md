@@ -33,16 +33,20 @@ cp infra/.env.example infra/.env && chmod 600 infra/.env   # then fill it in
 ## State bucket
 
 Created by hand, once, in the Scaleway console: Object Storage, region `fr-par`, **private**,
-**versioning on**. Its name goes in each leaf's backend config (`bucket`, `region = "fr-par"`). One
-state file per leaf, keyed by the leaf name. The S3 backend on Scaleway needs
+**versioning on**. Name: `navigator-tf-state`. One state file per leaf, keyed by the leaf path
+(`key = "01-vpc"`). The S3 backend on Scaleway needs
 `endpoints = { s3 = "https://s3.fr-par.scw.cloud" }`, `use_path_style = true` and the flags
 `skip_credentials_validation`, `skip_region_validation`, `skip_requesting_account_id`,
-`skip_s3_checksum`. The backend block of the first leaf (`01-vpc`, a later ticket) is the reference
-for the others.
+`skip_s3_checksum`. The backend block in `01-vpc/versions.tf` is the reference for the other
+leaves.
+
+**No state locking** (no `use_lockfile`): one developer, never two applies at once. Revisit when a
+second person or a CI applies.
 
 ## Layout
 
 One folder per layer, applied in order, one Terraform state each:
 `01-vpc/`, `02-kubernetes/`... (added by their tickets). Each leaf commits its
-`.terraform.lock.hcl`. Never committed (`infra/.gitignore`): `*.tfstate*`, `.terraform/`, the
-kubeconfig file. Every `terraform apply` is run and confirmed by a human.
+`.terraform.lock.hcl`, locked for macOS Apple silicon and Linux amd64:
+`terraform providers lock -platform=darwin_arm64 -platform=linux_amd64`. Never committed
+(`infra/.gitignore`): `*.tfstate*`, `.terraform/`, the kubeconfig file. Every `terraform apply` is run and confirmed by a human.
