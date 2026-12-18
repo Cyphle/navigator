@@ -12,7 +12,7 @@ terraform {
   # applies at once.
   backend "s3" {
     bucket = "navigator-tf-state"
-    key    = "01-vpc"
+    key    = "01-vpc.tfstate"
     region = "fr-par"
 
     endpoints = {

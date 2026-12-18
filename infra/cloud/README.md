@@ -35,8 +35,8 @@ cp infra/.env.example infra/.env && chmod 600 infra/.env   # then fill it in
 ## State bucket
 
 Created by hand, once, in the Scaleway console: Object Storage, region `fr-par`, **private**,
-**versioning on**. Name: `navigator-tf-state`. One state file per leaf, keyed by the leaf path
-(`key = "01-vpc"`). The S3 backend on Scaleway needs
+**versioning on**. Name: `navigator-tf-state`. One state file per leaf, keyed by the leaf path plus
+`.tfstate` (`key = "01-vpc.tfstate"`). The S3 backend on Scaleway needs
 `endpoints = { s3 = "https://s3.fr-par.scw.cloud" }`, `use_path_style = true` and the flags
 `skip_credentials_validation`, `skip_region_validation`, `skip_requesting_account_id`,
 `skip_s3_checksum`. The backend block in `01-vpc/versions.tf` is the reference for the other
