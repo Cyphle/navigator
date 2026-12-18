@@ -1,4 +1,5 @@
-//! Readiness probe: the gateway can take traffic. Answered locally, never forwarded; checks no dependency for now, so navigator's state is ignored.
+//! Readiness probe: the gateway can take traffic. Answered locally, never forwarded; checks no
+//! dependency for now, so navigator's state is ignored.
 
 use actix_web::{HttpResponse, get};
 

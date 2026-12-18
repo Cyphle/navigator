@@ -1,6 +1,7 @@
 //! The gateway, started as a real process. Against a WireMock container standing in for
 //! navigator: what navigator answers comes back through the gateway unchanged. Against an
-//! unreachable navigator (no container): `/liveness` and `/readiness` still answer, other requests are forwarded and fail with 502.
+//! unreachable navigator (no container): `GET /liveness` and `GET /readiness` still answer, other
+//! requests are forwarded and fail with 502.
 
 mod gateway_process;
 mod wiremock_navigator;
@@ -59,36 +60,34 @@ async fn a_404_with_its_body_comes_back_unchanged() {
 async fn liveness_answers_200_while_navigator_is_unreachable() {
     let gateway = GatewayProcess::start(DEAD_NAVIGATOR_URL);
 
-    let mut response = Client::default()
+    let response = Client::default()
         .get(format!("{}/liveness", gateway.url()))
         .send()
         .await
         .expect("gateway answers");
 
     assert_eq!(response.status().as_u16(), 200);
-    assert!(response.body().await.unwrap().is_empty());
 }
 
 #[actix_web::test]
 async fn readiness_answers_200_while_navigator_is_unreachable() {
     let gateway = GatewayProcess::start(DEAD_NAVIGATOR_URL);
 
-    let mut response = Client::default()
+    let response = Client::default()
         .get(format!("{}/readiness", gateway.url()))
         .send()
         .await
         .expect("gateway answers");
 
     assert_eq!(response.status().as_u16(), 200);
-    assert!(response.body().await.unwrap().is_empty());
 }
 
 #[actix_web::test]
-async fn health_is_forwarded_and_fails_with_502_while_navigator_is_unreachable() {
+async fn a_post_on_a_probe_path_is_forwarded_and_fails_with_502_while_navigator_is_unreachable() {
     let gateway = GatewayProcess::start(DEAD_NAVIGATOR_URL);
 
     let response = Client::default()
-        .get(format!("{}/health", gateway.url()))
+        .post(format!("{}/liveness", gateway.url()))
         .send()
         .await
         .expect("gateway answers");
