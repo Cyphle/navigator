@@ -3,8 +3,8 @@
 > The gateway chunk: read it to run or configure the gateway.
 
 The only public entry point of Navigator: it reaches navigator only (see ADR-2 and ADR-3 in
-`docs/adr/`). Rust (actix-web). It answers `GET /health` itself (200, empty body, whatever
-navigator's state); any other request, including other methods on `/health`, is forwarded to
+`docs/adr/`). Rust (actix-web). It answers the Kubernetes probes `GET /liveness` and `GET /readiness` itself (200, empty body,
+whatever navigator's state: readiness checks no dependency for now); any other request is forwarded to
 navigator unchanged (method, path, query, body; status and body of the answer), with `awc`.
 
 ## Forwarding
