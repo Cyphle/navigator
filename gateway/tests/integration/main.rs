@@ -52,3 +52,31 @@ async fn a_404_with_its_body_comes_back_unchanged() {
     assert_eq!(response.body().await.unwrap(), NOT_FOUND_BODY.as_bytes());
     assert_eq!(navigator.received_paths().await, ["/missing"]);
 }
+
+const DEAD_NAVIGATOR_URL: &str = "http://127.0.0.1:1";
+
+#[actix_web::test]
+async fn health_answers_200_while_navigator_is_unreachable() {
+    let gateway = GatewayProcess::start(DEAD_NAVIGATOR_URL);
+
+    let response = Client::default()
+        .get(format!("{}/health", gateway.url()))
+        .send()
+        .await
+        .expect("gateway answers");
+
+    assert_eq!(response.status().as_u16(), 200);
+}
+
+#[actix_web::test]
+async fn other_paths_are_still_forwarded_while_navigator_is_unreachable() {
+    let gateway = GatewayProcess::start(DEAD_NAVIGATOR_URL);
+
+    let response = Client::default()
+        .get(format!("{}/hello", gateway.url()))
+        .send()
+        .await
+        .expect("gateway answers");
+
+    assert_eq!(response.status().as_u16(), 502);
+}
