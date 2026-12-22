@@ -8,7 +8,7 @@ provider "scaleway" {
 data "scaleway_account_project" "main" {}
 
 locals {
-  tags = ["navigator", "terraform", "03-registry"]
+  tags = ["navigator", "terraform", "registry"]
 }
 
 resource "scaleway_registry_namespace" "main" {
