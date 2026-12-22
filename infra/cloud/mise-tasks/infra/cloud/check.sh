@@ -5,11 +5,21 @@ cd "$(dirname "$0")/../../.."  # infra/cloud
 cloud=$PWD
 infra=$(cd .. && pwd)
 
+# mise gives a task the environment of the folder it was started from (it may load ../.env):
+# drop every credential variable, so none reaches the tools wherever the task is started.
+while IFS= read -r var; do unset "$var"; done < <(compgen -e | grep -E '^(SCW_|AWS_)' || true)
+
 # Pinned tools of infra/cloud/mise.toml. Resolved to their paths, then run directly: the tools
 # never get the environment mise would load from ../.env, so no credential reaches them.
-terraform=$(mise which terraform)
-tflint=$(mise which tflint)
-shellcheck=$(mise which shellcheck)
+which_tool() {
+  mise which "$1" 2>/dev/null || {
+    echo "FAIL: $1 is not installed: run 'mise install' in infra/cloud, then retry." >&2
+    exit 1
+  }
+}
+terraform=$(which_tool terraform)
+tflint=$(which_tool tflint)
+shellcheck=$(which_tool shellcheck)
 
 data_dir=$(mktemp -d)  # TF_DATA_DIR: nothing is written in the tree
 trap 'rm -rf "$data_dir"' EXIT
@@ -35,7 +45,7 @@ for leaf in "${leaves[@]}"; do
   tf=("$leaf"/*.tf)
 
   "$terraform" -chdir="$leaf" fmt -check -diff || fail "$leaf: terraform fmt"
-  if "$terraform" -chdir="$leaf" init -backend=false -input=false -no-color >/dev/null; then
+  if "$terraform" -chdir="$leaf" init -backend=false -lockfile=readonly -input=false -no-color >/dev/null; then
     "$terraform" -chdir="$leaf" validate -no-color || fail "$leaf: terraform validate"
   else
     fail "$leaf: terraform init -backend=false"
@@ -54,11 +64,14 @@ for leaf in "${leaves[@]}"; do
     [[ $line =~ =[[:space:]]*$pinned ]] || fail "$leaf: version not pinned exactly: $line"
   done < <({ grep -hE '^[[:space:]]*required_version[[:space:]]*=' "${tf[@]}" || true; echo "$versions"; })
 
-  # Backend: bucket and key (the leaf path plus .tfstate).
-  grep -Eq "^[[:space:]]*bucket[[:space:]]*=[[:space:]]*\"navigator-tf-state\"" "${tf[@]}" \
-    || fail "$leaf: backend bucket is not navigator-tf-state"
-  grep -Eq "^[[:space:]]*key[[:space:]]*=[[:space:]]*\"$leaf.tfstate\"" "${tf[@]}" \
-    || fail "$leaf: backend key is not $leaf.tfstate"
+  # Backend: bucket and key (the leaf path plus .tfstate), read in the backend "s3" block only.
+  backend=$(awk '
+    /backend[[:space:]]+"s3"[[:space:]]*\{/ { inb = 1; depth = 0 }
+    inb { print; depth += gsub(/\{/, "{") - gsub(/\}/, "}"); if (depth <= 0) inb = 0 }
+  ' "${tf[@]}")
+  attr() { sed -nE "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\"([^\"]*)\".*/\1/p" <<<"$backend"; }
+  [ "$(attr bucket)" = "navigator-tf-state" ] || fail "$leaf: backend bucket is not navigator-tf-state"
+  [ "$(attr key)" = "$leaf.tfstate" ] || fail "$leaf: backend key is not $leaf.tfstate"
 
   # Lock file: present and tracked.
   if [ ! -f "$leaf/.terraform.lock.hcl" ]; then
@@ -80,7 +93,7 @@ fi
 bad=$(git ls-files -- "$infra" | grep -E '(^|/)(\.env|[^/]*\.tfstate[^/]*|\.terraform)(/|$)' | grep -v '\.env\.example$' || true)
 [ -z "$bad" ] || fail "tracked file that must not be: $bad"
 
-if domain=$(grep -rnE '^[[:space:]]*resource[[:space:]]+"scaleway_domain_' --include='*.tf' . | grep -v '"scaleway_domain_record"'); then
+if domain=$(grep -rnE '^[[:space:]]*resource[[:space:]]+"scaleway_domain_' --include='*.tf' "$infra" | grep -v '"scaleway_domain_record"'); then
   fail "only scaleway_domain_record may be managed (not the zone or the registration): $domain"
 fi
 

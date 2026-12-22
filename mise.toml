@@ -1,7 +1,7 @@
 # Root: no app toolchain (each chunk pins its own in a mise.toml inside the chunk, possibly in a
 # subfolder). Includes each chunk's file-task folder.
 # A task started from the root does not get the chunk's pinned tools: its script cds into the chunk
-# and runs them with `mise exec -- <tool>`.
+# and runs them with `mise exec -- <tool>` (exception: infra:cloud:check, see infra/README.md).
 [task_config]
 includes = [
   "infra/local/mise-tasks",
