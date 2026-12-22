@@ -19,6 +19,15 @@
   Manager, Object Storage): set an expiry, and never type it on a command line (shell history):
   edit the file instead.
 
+## Checks
+
+`mise run infra:cloud:check` (from anywhere in the repo, no credentials, needs network for the
+providers): static checks of every leaf found under `infra/cloud` (fmt, validate, tflint, exact
+version pins, backend bucket and key, tracked lock file) and of `infra/` (shellcheck, no tracked
+secret or state, only `scaleway_domain_record` among the domain resources). It fails when it finds
+no leaf. Unlike `infra:up`/`infra:down`, it gets the pinned tools (it resolves them from
+`infra/cloud/mise.toml`, without loading `../.env`).
+
 ## Credentials
 
 One gitignored file, `infra/.env`, shared by `infra/cloud` and `infra/local-to-cloud` (one key, one

@@ -13,7 +13,7 @@
 
 ## Tasks
 
-Run from the repo root or from inside `infra/` or `infra/local/`, same names. The local infra
+Run from the repo root or from inside `infra/` or `infra/local/`, same names (`infra:cloud:check` too). The local infra
 lives in `infra/local/`. Do not run them from `infra/cloud` or `infra/local-to-cloud`: they would
 inherit the cloud key.
 
@@ -24,6 +24,7 @@ inherit the cloud key.
 | `mise run infra:up` | starts Postgres and Keycloak, returns once both are healthy; safe to rerun |
 | `mise run infra:down` | stops and removes the containers, keeps the data volumes |
 | `mise run infra:reset` | same as down, and removes the data volumes |
+| `mise run infra:cloud:check` | static checks of the cloud Terraform leaves (see [cloud/README.md](cloud/README.md)) |
 
 ## Services
 
@@ -49,11 +50,12 @@ Ports are bound to `127.0.0.1` only. Images are pinned to exact tags in `local/d
 - Keycloak runs `start-dev` on its embedded H2 database: its data is lost when the container is
   removed. No realm is imported yet.
 - Tasks are mise file tasks: the scripts in `local/mise-tasks/infra/` (`up.sh`, `down.sh`,
-  `reset.sh`), described by their `#MISE description=` header; the folder gives the `infra:` prefix
-  and mise drops the `.sh`. The root `mise.toml` points at `local/mise-tasks` (`task_config.includes`),
+  `reset.sh`; the cloud check is in `cloud/mise-tasks/`), described by their `#MISE description=` header; the folder gives the `infra:` prefix
+  and mise drops the `.sh`. The root `mise.toml` points at `local/mise-tasks` and `cloud/mise-tasks` (`task_config.includes`),
   so the tasks are found from any folder of the repo. Scripts move to `local/` themselves to find
   `docker-compose.yml`. A chunk moved to its own repo needs its own `mise.toml`.
 - Convention for every chunk: task scripts live in `<chunk>/mise-tasks/<chunk>/` (so the `<chunk>:`
   prefix works, like `infra/local/mise-tasks/infra/`). A task started from the root does not get
   the chunk's pinned tools: the script cds into its chunk and runs tools with
-  `mise exec -- <tool>`.
+  `mise exec -- <tool>`. (The cloud check
+  uses `mise which <tool>` and runs the binary instead, so that the `.env` credentials never reach it.)

@@ -5,6 +5,7 @@
 [task_config]
 includes = [
   "infra/local/mise-tasks",
+  "infra/cloud/mise-tasks",
   "navigator/mise-tasks",
   "gateway/mise-tasks",
   "front/mise-tasks",
