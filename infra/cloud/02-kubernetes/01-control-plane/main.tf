@@ -22,7 +22,8 @@ resource "scaleway_k8s_cluster" "main" {
   # True could delete the private network, which 01-vpc owns.
   delete_additional_resources = false
 
-  # Minor versions only: the provider then requires the version to be given as `major.minor`.
+  # Patch versions are upgraded automatically, the minor one at the end of support (Scaleway).
+  # That minor upgrade shows as drift on `version`: bump `kubernetes_version` by hand.
   auto_upgrade {
     enable                        = true
     maintenance_window_start_hour = 3
@@ -30,7 +31,8 @@ resource "scaleway_k8s_cluster" "main" {
   }
 }
 
-# The kubeconfig is the cluster administrator's: it is a secret, and only the human's key reads it.
+# The kubeconfig is the cluster administrator's: it is a secret, readable by any key
+# with Secret Manager access on the project.
 resource "scaleway_secret" "kubeconfig" {
   name        = "navigator-kubeconfig"
   description = "Administrator kubeconfig of the Kapsule cluster `navigator`."

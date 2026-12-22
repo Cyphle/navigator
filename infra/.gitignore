@@ -6,6 +6,7 @@
 
 # Kubeconfig written by the cluster leaf
 /kubeconfig
+/kubeconfig.tmp
 
 # Credentials and plans (infra/.env.example stays tracked)
 .env

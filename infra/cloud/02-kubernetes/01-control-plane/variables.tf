@@ -1,5 +1,5 @@
 variable "kubernetes_version" {
-  description = "Kubernetes minor version of the cluster (`major.minor`); patch and, later, minor upgrades are automatic."
+  description = "Kubernetes version of the cluster, as `major.minor`; see the auto_upgrade comment in main.tf."
   type        = string
   default     = "1.37"
 }

@@ -63,5 +63,8 @@ The load balancer IP of `01-vpc` has `prevent_destroy` (the DNS A record points 
 
 `01-control-plane` publishes the administrator kubeconfig in Secret Manager (`navigator-kubeconfig`)
 and as a sensitive output. To use kubectl and helm from your machine, from `infra/local-to-cloud`:
-`./kubeconfig.sh` writes `infra/kubeconfig` (gitignored, mode 600), then
+`mise exec -- ./kubeconfig.sh` writes `infra/kubeconfig` (gitignored, mode 600), then
 `export KUBECONFIG=<repo>/infra/kubeconfig`. The API server has no ACL.
+
+The node's security group (`02-node-pool`) drops all inbound traffic on the public interface, so no
+NodePort is open to the internet. Scaleway security groups do not filter the private network.

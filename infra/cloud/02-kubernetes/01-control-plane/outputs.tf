@@ -1,5 +1,5 @@
 output "cluster_name" {
-  description = "Name of the cluster; the node pool leaf reads the cluster by it."
+  description = "Name of the cluster. Informative: the node pool leaf reads the cluster by the fixed name `navigator`."
   value       = scaleway_k8s_cluster.main.name
 }
 

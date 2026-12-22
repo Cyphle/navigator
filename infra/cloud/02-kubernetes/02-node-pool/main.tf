@@ -4,6 +4,22 @@ provider "scaleway" {
   zone   = "fr-par-1"
 }
 
+locals {
+  tags = ["navigator", "terraform", "02-kubernetes"]
+}
+
+# Nothing is allowed in on the public interface, so no NodePort is open to the internet. Scaleway
+# security groups filter the public interface only, not the private network: the load balancer
+# must reach Traefik over the private network (to be confirmed by the ingress task).
+resource "scaleway_instance_security_group" "nodes" {
+  name                    = "navigator-nodes"
+  zone                    = "fr-par-1"
+  stateful                = true
+  inbound_default_policy  = "drop"
+  outbound_default_policy = "accept"
+  tags                    = local.tags
+}
+
 # One node, same zone as the load balancer IP of 01-vpc. No autoscaling: the size is fixed.
 resource "scaleway_k8s_pool" "default" {
   cluster_id  = data.scaleway_k8s_cluster.main.id
@@ -15,7 +31,9 @@ resource "scaleway_k8s_pool" "default" {
   max_size    = 1
   autoscaling = false
   autohealing = true
-  tags        = ["navigator", "terraform", "02-kubernetes"]
+  tags        = local.tags
+
+  security_group_id = scaleway_instance_security_group.nodes.id
 
   root_volume_size_in_gb = 50
 }
