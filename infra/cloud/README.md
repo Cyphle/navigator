@@ -14,7 +14,7 @@
 - The DNS zone `one-navigator.fr` on Scaleway (Domains and DNS), created by hand. Terraform manages
   only its records, never the zone or the domain.
 - A Scaleway **API key** of the organization Owner, or of a user with IAMManager on the
-  organization (`03-registry` creates IAM applications, policies and keys, which are organization
+  organization (`03-database/01-ecr` creates IAM applications, policies and keys, which are organization
   resources) plus full access to the project's products (VPC, Load Balancer, DNS, Registry, Secret
   Manager, Object Storage): set an expiry, and never type it on a command line (shell history):
   edit the file instead.
@@ -51,17 +51,23 @@ second person or a CI applies.
 ## Layout
 
 One folder per layer, applied in order, one Terraform state each:
-`01-vpc/`, `02-kubernetes/`, `03-registry/`... (added by their tickets). `02-kubernetes/` holds
-two leaves, applied in order: `01-control-plane/` (cluster) then `02-node-pool/` (the single node);
-their state keys are `02-kubernetes/01-control-plane.tfstate` and
-`02-kubernetes/02-node-pool.tfstate`. Each leaf commits its `.terraform.lock.hcl`, locked for macOS Apple silicon and Linux amd64:
+`01-vpc/`, `02-kubernetes/`, `03-database/`... (added by their tickets). A folder is named after
+its content: no generic name. A layer can hold several leaves, applied in order, each keyed by its
+path:
+
+- `02-kubernetes/`: `01-control-plane/` (cluster) then `02-node-pool/` (the single node);
+- `03-database/`: navigator's stores, `01-ecr/` (the container registry) first; the databases come
+  with their tickets.
+
+State keys: `02-kubernetes/01-control-plane.tfstate`, `02-kubernetes/02-node-pool.tfstate`,
+`03-database/01-ecr.tfstate`. Each leaf commits its `.terraform.lock.hcl`, locked for macOS Apple silicon and Linux amd64:
 `terraform providers lock -platform=darwin_arm64 -platform=linux_amd64`. Never committed
 (`infra/.gitignore`): `*.tfstate*`, `.terraform/`, the kubeconfig file.
 Every `terraform apply` is run and confirmed by a human.
 
 The load balancer IP of `01-vpc` has `prevent_destroy` (the DNS A record points at it): a
 `terraform destroy` of that leaf fails until the lifecycle block is removed by hand. Same for the
-namespace of `03-registry` (it holds the images pushed by hand).
+namespace of `03-database/01-ecr` (it holds the images pushed by hand).
 
 ## Kubeconfig
 
@@ -75,15 +81,15 @@ admin token, re-apply it, then rerun the script.
 The node's security group (`02-node-pool`) drops all inbound traffic on the public interface, so no
 NodePort is open to the internet. Scaleway security groups do not filter the private network.
 
-## Registry
+## ECR
 
-`03-registry` is a private registry namespace plus a read-only pull key (IAM application, policy
+`03-database/01-ecr` is a private registry namespace plus a read-only pull key (IAM application, policy
 `ContainerRegistryReadOnly` on the project only), stored in Secret Manager as `registry-pull`
 (`username` `nologin`, `password` the key). There is no push key yet: images are pushed by hand with
 your own key (`infra/.env` loaded):
 
 ```
-cd infra/cloud/03-registry
+cd infra/cloud/03-database/01-ecr
 mise exec -- terraform init   # once in this leaf
 mise exec -- terraform output -raw registry_endpoint   # rg.fr-par.scw.cloud/navigator
 mise exec -- sh -c 'echo "$SCW_SECRET_KEY" | docker login rg.fr-par.scw.cloud -u nologin --password-stdin'

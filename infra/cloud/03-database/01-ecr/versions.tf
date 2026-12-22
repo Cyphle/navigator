@@ -8,11 +8,11 @@ terraform {
     }
   }
 
-  # State in the bucket created by hand (see ../README.md). No locking: one developer, never two
-  # applies at once.
+  # State in the bucket created by hand (see ../../README.md). No locking: one developer, never
+  # two applies at once.
   backend "s3" {
     bucket = "navigator-tf-state"
-    key    = "03-registry.tfstate"
+    key    = "03-database/01-ecr.tfstate"
     region = "fr-par"
 
     endpoints = {
