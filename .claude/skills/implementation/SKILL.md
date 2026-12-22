@@ -13,6 +13,7 @@ Ticket format: [`ticketing.md`](../discovery/ticketing.md).
 
 1. Read the ticket, its sub-issues and its parent in Linear.
 2. Check that it is in **Todo** and that no other ticket is In Progress. Otherwise, say so and stop.
+   Tickets in To Review or To Test do not block.
 3. Move the ticket to **In Progress**.
 
 ## 2 · Challenge 🛑
@@ -65,6 +66,6 @@ Beyond 3 rounds, stop and escalate the disagreement to the human.
    points to look at.
 4. Move the task to **To Review**, link the PR to it. Report to the human.
 
+After a merge, move the task to **To Test** (the human validates it there) and delete its worktree.
 When a merge frees a slot, take the next task. When every task is merged, move the ticket to **To
-Review**. Never merge, never move to Done: that is the human's job. After a merge, delete the task's
-worktree.
+Test**. Never merge, never move to Done: the human moves a validated ticket to Done.
