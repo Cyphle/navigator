@@ -5,7 +5,7 @@ provider "scaleway" {
 }
 
 locals {
-  tags = ["navigator", "terraform", "02-kubernetes"]
+  tags = ["navigator", "terraform", "kubernetes"]
 }
 
 # Nothing is allowed in on the public interface, so no NodePort is open to the internet. Scaleway

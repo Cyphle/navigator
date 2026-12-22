@@ -5,7 +5,7 @@ provider "scaleway" {
 }
 
 locals {
-  tags = ["navigator", "terraform", "02-kubernetes"]
+  tags = ["navigator", "terraform", "kubernetes"]
 }
 
 # Cilium enforces the NetworkPolicies of the applications. The API server has no ACL: it is
