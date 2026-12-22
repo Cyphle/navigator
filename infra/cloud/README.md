@@ -85,7 +85,7 @@ your own key (`infra/.env` loaded):
 ```
 cd infra/cloud/03-registry
 mise exec -- terraform init   # once in this leaf
-mise exec -- terraform output -raw registry_endpoint   # rg.fr-par.scw.cloud/one-navigator
+mise exec -- terraform output -raw registry_endpoint   # rg.fr-par.scw.cloud/navigator
 mise exec -- sh -c 'echo "$SCW_SECRET_KEY" | docker login rg.fr-par.scw.cloud -u nologin --password-stdin'
-docker push rg.fr-par.scw.cloud/one-navigator/<image>:<tag>
+docker push rg.fr-par.scw.cloud/navigator/<image>:<tag>
 ```

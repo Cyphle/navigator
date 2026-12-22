@@ -12,7 +12,7 @@ locals {
 }
 
 resource "scaleway_registry_namespace" "main" {
-  name      = "one-navigator"
+  name      = "navigator"
   region    = "fr-par"
   is_public = false
 
