@@ -13,8 +13,9 @@
 - A Scaleway **project**, created by hand.
 - The DNS zone `one-navigator.fr` on Scaleway (Domains and DNS), created by hand. Terraform manages
   only its records, never the zone or the domain.
-- A Scaleway **API key** with IAM rights on that project: set an expiry, and never type it on a
-  command line (shell history): edit the file instead.
+- A Scaleway **API key** with IAM rights on that project (Owner or IAMManager: `03-registry` creates IAM
+  applications, policies and keys): set an expiry, and never type it on a command line (shell
+  history): edit the file instead.
 
 ## Credentials
 
@@ -48,7 +49,7 @@ second person or a CI applies.
 ## Layout
 
 One folder per layer, applied in order, one Terraform state each:
-`01-vpc/`, `02-kubernetes/`... (added by their tickets). `02-kubernetes/` holds two leaves, applied
+`01-vpc/`, `02-kubernetes/`, `03-registry/`... (added by their tickets). `02-kubernetes/` holds two leaves, applied
 in order: `01-control-plane/` (cluster) then `02-node-pool/` (the single node); their state keys
 are `02-kubernetes/01-control-plane.tfstate` and `02-kubernetes/02-node-pool.tfstate`. Each leaf
 commits its `.terraform.lock.hcl`, locked for macOS Apple silicon and Linux amd64:
@@ -70,3 +71,16 @@ admin token, re-apply it, then rerun the script.
 
 The node's security group (`02-node-pool`) drops all inbound traffic on the public interface, so no
 NodePort is open to the internet. Scaleway security groups do not filter the private network.
+
+## Registry
+
+`03-registry` is a private registry namespace plus a read-only pull key (IAM application, policy
+`ContainerRegistryReadOnly` on the project only), stored in Secret Manager as `registry-pull`
+(`username` `nologin`, `password` the key). There is no push key yet: images are pushed by hand with
+your own key (`infra/.env` loaded):
+
+```
+cd infra/cloud/03-registry && terraform output registry_endpoint   # rg.fr-par.scw.cloud/navigator
+mise exec -- sh -c 'echo "$SCW_SECRET_KEY" | docker login rg.fr-par.scw.cloud -u nologin --password-stdin'
+docker push rg.fr-par.scw.cloud/navigator/<image>:<tag>
+```
