@@ -12,9 +12,14 @@ locals {
 }
 
 resource "scaleway_registry_namespace" "main" {
-  name      = "navigator"
+  name      = "one-navigator"
   region    = "fr-par"
   is_public = false
+
+  # A destroy would delete the images pushed by hand.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # The application the cluster pulls the images with: read-only, on this project only.
@@ -36,6 +41,7 @@ resource "scaleway_iam_policy" "registry_pull" {
   }
 }
 
+# No expiry for now (no rotation process yet); adding one later means a new key.
 resource "scaleway_iam_api_key" "registry_pull" {
   application_id     = scaleway_iam_application.registry_pull.id
   default_project_id = data.scaleway_account_project.main.id
@@ -43,8 +49,10 @@ resource "scaleway_iam_api_key" "registry_pull" {
 }
 
 # The pull key, read from here by whoever creates the cluster's image pull secret.
+# The state holds the key too (private state bucket; the api key's secret_key is in state anyway).
 resource "scaleway_secret" "registry_pull" {
   name = "registry-pull"
+  type = "basic_credentials"
   tags = local.tags
 }
 

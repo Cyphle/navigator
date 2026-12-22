@@ -13,9 +13,9 @@
 - A Scaleway **project**, created by hand.
 - The DNS zone `one-navigator.fr` on Scaleway (Domains and DNS), created by hand. Terraform manages
   only its records, never the zone or the domain.
-- A Scaleway **API key** with IAM rights on that project (Owner or IAMManager: `03-registry` creates IAM
-  applications, policies and keys): set an expiry, and never type it on a command line (shell
-  history): edit the file instead.
+- A Scaleway **API key** with IAMManager on the organization, or Owner (IAM applications, policies
+  and keys are organization resources; `03-registry` creates them): set an expiry, and never type
+  it on a command line (shell history): edit the file instead.
 
 ## Credentials
 
@@ -80,7 +80,9 @@ NodePort is open to the internet. Scaleway security groups do not filter the pri
 your own key (`infra/.env` loaded):
 
 ```
-cd infra/cloud/03-registry && terraform output registry_endpoint   # rg.fr-par.scw.cloud/navigator
+cd infra/cloud/03-registry
+mise exec -- terraform init   # once in this leaf
+mise exec -- terraform output -raw registry_endpoint   # rg.fr-par.scw.cloud/one-navigator
 mise exec -- sh -c 'echo "$SCW_SECRET_KEY" | docker login rg.fr-par.scw.cloud -u nologin --password-stdin'
-docker push rg.fr-par.scw.cloud/navigator/<image>:<tag>
+docker push rg.fr-par.scw.cloud/one-navigator/<image>:<tag>
 ```
