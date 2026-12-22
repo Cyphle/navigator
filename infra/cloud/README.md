@@ -13,9 +13,11 @@
 - A Scaleway **project**, created by hand.
 - The DNS zone `one-navigator.fr` on Scaleway (Domains and DNS), created by hand. Terraform manages
   only its records, never the zone or the domain.
-- A Scaleway **API key** with IAMManager on the organization, or Owner (IAM applications, policies
-  and keys are organization resources; `03-registry` creates them): set an expiry, and never type
-  it on a command line (shell history): edit the file instead.
+- A Scaleway **API key** of the organization Owner, or of a user with IAMManager on the
+  organization (`03-registry` creates IAM applications, policies and keys, which are organization
+  resources) plus full access to the project's products (VPC, Load Balancer, DNS, Registry, Secret
+  Manager, Object Storage): set an expiry, and never type it on a command line (shell history):
+  edit the file instead.
 
 ## Credentials
 
@@ -58,7 +60,8 @@ commits its `.terraform.lock.hcl`, locked for macOS Apple silicon and Linux amd6
 Every `terraform apply` is run and confirmed by a human.
 
 The load balancer IP of `01-vpc` has `prevent_destroy` (the DNS A record points at it): a
-`terraform destroy` of that leaf fails until the lifecycle block is removed by hand.
+`terraform destroy` of that leaf fails until the lifecycle block is removed by hand. Same for the
+namespace of `03-registry` (it holds the images pushed by hand).
 
 ## Kubeconfig
 

@@ -49,7 +49,8 @@ resource "scaleway_iam_api_key" "registry_pull" {
 }
 
 # The pull key, read from here by whoever creates the cluster's image pull secret.
-# The state holds the key too (private state bucket; the api key's secret_key is in state anyway).
+# The key stays in the (private) state, here and in the api key; `secret_id` on the api key would
+# keep it out of state, at the cost of a raw, untyped payload.
 resource "scaleway_secret" "registry_pull" {
   name = "registry-pull"
   type = "basic_credentials"
