@@ -18,4 +18,5 @@ trap 'rm -f "$target.tmp"' EXIT
 umask 077
 terraform -chdir="$leaf" output -raw kubeconfig >"$target.tmp"
 mv "$target.tmp" "$target"
-echo "Kubeconfig written to $target"
+echo "Kubeconfig written to $target. Use it with:"
+echo "export KUBECONFIG=\"$target\""
