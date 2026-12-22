@@ -48,7 +48,9 @@ second person or a CI applies.
 ## Layout
 
 One folder per layer, applied in order, one Terraform state each:
-`01-vpc/`, `02-kubernetes/`... (added by their tickets). Each leaf commits its
+`01-vpc/`, `02-kubernetes/`... (added by their tickets). `02-kubernetes/` holds two leaves, applied
+in order: `01-control-plane/` (cluster) then `02-node-pool/` (the single node); their state keys are
+`02-kubernetes/01-control-plane.tfstate` and `02-kubernetes/02-node-pool.tfstate`. Each leaf commits its
 `.terraform.lock.hcl`, locked for macOS Apple silicon and Linux amd64:
 `terraform providers lock -platform=darwin_arm64 -platform=linux_amd64`. Never committed
 (`infra/.gitignore`): `*.tfstate*`, `.terraform/`, the kubeconfig file.
@@ -56,3 +58,10 @@ Every `terraform apply` is run and confirmed by a human.
 
 The load balancer IP of `01-vpc` has `prevent_destroy` (the DNS A record points at it): a
 `terraform destroy` of that leaf fails until the lifecycle block is removed by hand.
+
+## Kubeconfig
+
+`01-control-plane` publishes the administrator kubeconfig in Secret Manager (`navigator-kubeconfig`)
+and as a sensitive output. To use kubectl and helm from your machine, from `infra/local-to-cloud`:
+`./kubeconfig.sh` writes `infra/kubeconfig` (gitignored, mode 600), then
+`export KUBECONFIG=<repo>/infra/kubeconfig`. The API server has no ACL.

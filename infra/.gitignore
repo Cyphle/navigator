@@ -5,7 +5,7 @@
 # .terraform.lock.hcl stays tracked
 
 # Kubeconfig written by the cluster leaf
-kubeconfig*
+/kubeconfig
 
 # Credentials and plans (infra/.env.example stays tracked)
 .env
