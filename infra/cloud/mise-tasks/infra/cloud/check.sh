@@ -21,9 +21,9 @@ terraform=$(which_tool terraform)
 tflint=$(which_tool tflint)
 shellcheck=$(which_tool shellcheck)
 
-data_dir=$(mktemp -d)  # TF_DATA_DIR: nothing is written in the tree
+data_dir=$(mktemp -d)  # parent of the per-leaf TF_DATA_DIR: nothing is written in the tree
 trap 'rm -rf "$data_dir"' EXIT
-export TF_DATA_DIR=$data_dir TF_IN_AUTOMATION=1
+export TF_IN_AUTOMATION=1
 
 failures=0
 fail() { echo "FAIL: $*" >&2; failures=$((failures + 1)); }
@@ -43,6 +43,7 @@ pinned='"=? ?[0-9]+\.[0-9]+\.[0-9]+"'  # exact version, optionally with a leadin
 for leaf in "${leaves[@]}"; do
   echo "== $leaf"
   tf=("$leaf"/*.tf)
+  export TF_DATA_DIR="$data_dir/$leaf"  # one data dir per leaf
 
   "$terraform" -chdir="$leaf" fmt -check -diff || fail "$leaf: terraform fmt"
   if "$terraform" -chdir="$leaf" init -backend=false -lockfile=readonly -input=false -no-color >/dev/null; then
@@ -90,10 +91,10 @@ if [ "${#sh_files[@]}" -gt 0 ]; then
   "$shellcheck" "${sh_files[@]}" || fail "shellcheck"
 fi
 
-bad=$(git ls-files -- "$infra" | grep -E '(^|/)(\.env|[^/]*\.tfstate[^/]*|\.terraform)(/|$)' | grep -v '\.env\.example$' || true)
+bad=$(git ls-files -- "$infra" | grep -E '(^|/)(\.env|[^/]*\.tfstate[^/]*|\.terraform)(/|$)' || true)
 [ -z "$bad" ] || fail "tracked file that must not be: $bad"
 
-if domain=$(grep -rnE '^[[:space:]]*resource[[:space:]]+"scaleway_domain_' --include='*.tf' "$infra" | grep -v '"scaleway_domain_record"'); then
+if domain=$(grep -rnE '^[[:space:]]*resource[[:space:]]+"scaleway_domain_' --include='*.tf' --exclude-dir=.terraform "$infra" | grep -v '"scaleway_domain_record"'); then
   fail "only scaleway_domain_record may be managed (not the zone or the registration): $domain"
 fi
 

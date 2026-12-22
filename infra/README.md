@@ -54,8 +54,8 @@ Ports are bound to `127.0.0.1` only. Images are pinned to exact tags in `local/d
   `reset.sh`; the cloud check is in `cloud/mise-tasks/`), described by their `#MISE description=`
   header; the folder gives the `infra:` prefix and mise drops the `.sh`. The root `mise.toml`
   points at `local/mise-tasks` and `cloud/mise-tasks` (`task_config.includes`), so the tasks are
-  found from any folder of the repo. Scripts move to `local/` themselves to find
-  `docker-compose.yml`. A chunk moved to its own repo needs its own `mise.toml`.
+  found from any folder of the repo. The local scripts move to `local/` themselves to find
+  `docker-compose.yml`; the cloud check moves to `cloud/`. A chunk moved to its own repo needs its own `mise.toml`.
 - Convention for every chunk: task scripts live in `<chunk>/mise-tasks/<chunk>/` (so the `<chunk>:`
   prefix works, like `infra/local/mise-tasks/infra/`). A task started from the root does not get
   the chunk's pinned tools: the script cds into its chunk and runs tools with
