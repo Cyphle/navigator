@@ -5,7 +5,7 @@ provider "scaleway" {
 }
 
 locals {
-  tags = ["navigator", "terraform", "01-vpc"]
+  tags = ["navigator", "terraform", "vpc"]
 }
 
 resource "scaleway_vpc" "main" {
