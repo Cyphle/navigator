@@ -25,6 +25,7 @@ process.
   upstream gone) is reported to the human before working. At session start, the hook
   `.claude/hooks/sync-check.sh` does it and fast-forwards local `main` to `origin/main`; if it
   cannot, it says so and changes nothing. A later task or a subagent syncs itself.
-- An agent never merges and never moves a ticket to Done.
+- Ticket flow: Todo → In Progress → To Review (PR open) → To Test (merged, the human validates) →
+  Done. An agent never merges and never moves a ticket to Done.
 - Each change to the harness (`.claude/`, `CLAUDE.md`) gets its own commit, separate
   from code and from other harness changes.
